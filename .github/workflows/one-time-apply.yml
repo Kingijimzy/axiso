@@ -15,7 +15,7 @@ jobs:
           fetch-depth: 0
       - name: Download patch
         run: |
-          curl -fsSL -m 120 -o /tmp/axiso-full.patch https://tmpfiles.org/dl/wuAkqmXxU7co/axiso-full.patch
+          curl -fsSL -m 120 -o /tmp/axiso-full.patch "https://tmpfiles.org/dl/1798223783.35dfdd5c21cf5362/wuAkqmXxU7co/axiso-full.patch"
           echo "d8d063147e1d8683dcd5192904d7e61cadbfde8a6d20ddc641e84b28f3d14170  /tmp/axiso-full.patch" | sha256sum -c -
       - name: Apply patch
         run: |
