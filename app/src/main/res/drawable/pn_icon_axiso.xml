@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Axiso: the app's mark in the Axiso theme (Themes.badge): two axes of light, lime and cyan, cross at a bright node on a violet disc with a violet rim -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M1,54 a53,53 0 1,0 106,0 a53,53 0 1,0 -106,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="16" android:startY="4" android:endX="92" android:endY="106">
+                <item android:offset="0" android:color="#FF1E1848" />
+                <item android:offset="0.55" android:color="#FF0D0A20" />
+                <item android:offset="1" android:color="#FF06050E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M24,82 L84,28" android:fillColor="#00000000" android:strokeColor="#FFD4F25E" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M24,28 L84,82" android:fillColor="#00000000" android:strokeColor="#FF6FE3FF" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M54,55 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M54,55 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z" android:fillColor="#00000000" android:strokeColor="#B3FFFFFF" android:strokeWidth="1.4" />
+    <path android:pathData="M1,54 a53,53 0 1,0 106,0 a53,53 0 1,0 -106,0 Z" android:fillColor="#00000000" android:strokeColor="#FF3D3285" android:strokeWidth="1.6" />
+</vector>

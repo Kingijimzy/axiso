@@ -112,7 +112,7 @@ public final class SettingsHelp {
         // Help
         put(m, "Readiness check", "Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.", null);
         put(m, "Graphics self-test", "Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.", null);
-        put(m, "Questions and answers", "Answers to common questions, and what to try when something fails. Opens the browser.", null);
+        put(m, "Questions and answers", "Answers to common questions about adding, building and playing games, shown inside the app.", null);
         put(m, "Share log", "Sends the newest log of a game run or of a build, for a bug report.", null);
         put(m, "Send log", "Sends a report with the newest log of a game run to peanuts-native.dev, after you say how the game runs. A user not linked yet links first, with one sign-in.", null);
         put(m, "My reports", "Your reports on peanuts-native.dev with their review, replies and the versions that fix them. A fix in the version you have asks you to try again. Shows only in builds with the site link.", null);

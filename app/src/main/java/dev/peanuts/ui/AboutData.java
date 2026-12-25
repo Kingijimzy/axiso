@@ -2,7 +2,7 @@ package dev.peanuts.ui;
 
 /**
  * What About › Credits and Licenses list, with where each opens (its GitHub page or its notice). The README's credits are the source: the makers of the
- * three projects Peanuts Native stands on, up to ten of its contributors, and the notices of app/NOTICE.md and
+ * three projects Axiso stands on, up to ten of its contributors, and the notices of app/NOTICE.md and
  * third_party/README.md for the parts the app carries. tests/test_peanuts_cracked.py checks the contributors against release/contributors.tsv.
  */
 final class AboutData {

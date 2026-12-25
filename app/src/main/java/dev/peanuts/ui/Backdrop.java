@@ -107,6 +107,7 @@ public final class Backdrop {
         c.translate(-ox, -oy);
         switch (k) {
             case Themes.AURORA: aurora(c, fw, fh, t); break;
+            case Themes.AXISO: axiso(c, ox, oy, fw, fh, vw, vh, t); break;
             case Themes.CONTOURS: contours(c, fw, fh); break;
             case Themes.HORIZON: horizon(c, fw, fh, hz, t); break;
             case Themes.PAPER: paper(c, ox, oy, vw, vh, d); break;
@@ -144,7 +145,7 @@ public final class Backdrop {
         Context c = v.getContext();
         String k = Themes.current(c);
         if (Themes.GAMEART.equals(k)) return GameArt.fading();
-        if (!(Themes.CLASSIC.equals(k) || Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.GLASS.equals(k) || Themes.WINTER.equals(k))) return false;
+        if (!(Themes.CLASSIC.equals(k) || Themes.AXISO.equals(k) || Themes.AURORA.equals(k) || Themes.HORIZON.equals(k) || Themes.MONO.equals(k) || Themes.FROST.equals(k) || Themes.IRIDESCENT.equals(k) || Themes.GLASS.equals(k) || Themes.WINTER.equals(k))) return false;
         return !reduced(c);
     }
 
@@ -168,6 +169,66 @@ public final class Backdrop {
 
     private static final Paint FILL = new Paint(Paint.ANTI_ALIAS_FLAG), LINE = new Paint(Paint.ANTI_ALIAS_FLAG), BITMAP = new Paint(Paint.FILTER_BITMAP_FLAG);
     static { LINE.setStyle(Paint.Style.STROKE); LINE.setStrokeCap(Paint.Cap.ROUND); }
+
+    // ---- Axiso: a violet lattice under two axes of light, lime and cyan, that cross at one glowing node ----
+
+    private static final Matrix AXIS_AT = new Matrix();
+
+    private static void axiso(Canvas c, float ox, float oy, float fw, float fh, float vw, float vh, double t) {
+        c.save();
+        c.clipRect(ox, oy, ox + vw, oy + vh);
+        FILL.setShader(made("axiso-ground", fw, fh, 0, () -> new LinearGradient(0, 0, fw * 0.65f, fh, new int[] {0xFF110D28, 0xFF0B0917, 0xFF06050E}, new float[] {0, 0.5f, 1}, Shader.TileMode.CLAMP)));
+        c.drawRect(0, 0, fw, fh, FILL);
+        FILL.setShader(null);
+        Bitmap grid = made("axiso-grid", fw, fh, 0, () -> axisoGrid(fw, fh));
+        c.drawBitmap(grid, null, new RectF(0, 0, fw, fh), BITMAP);
+        // the node where the axes cross drifts a little; the two beams turn around it
+        float nx = fw * (0.56f + 0.05f * (float) Math.sin(2 * Math.PI * t / 41)), ny = fh * (0.44f + 0.05f * (float) Math.cos(2 * Math.PI * t / 53));
+        float turn = (float) (4 * Math.sin(2 * Math.PI * t / 67));
+        beam(c, fw, fh, nx, ny, 38 + turn, 0x99D4F25E, "axiso-lime");
+        beam(c, fw, fh, nx, ny, -38 - turn, 0x996FE3FF, "axiso-cyan");
+        float nr = Math.max(70f, Math.min(fw, fh) * 0.2f);
+        RadialGradient node = made("axiso-node", 1, 1, 0, () -> new RadialGradient(0, 0, 1, new int[] {0xCCFFFFFF, 0x557FE9FF, 0x00000000}, new float[] {0, 0.3f, 1}, Shader.TileMode.CLAMP));
+        AXIS_AT.setScale(nr, nr);
+        AXIS_AT.postTranslate(nx, ny);
+        node.setLocalMatrix(AXIS_AT);
+        FILL.setShader(node);
+        c.drawCircle(nx, ny, nr, FILL);
+        FILL.setShader(null);
+        c.restore();
+    }
+
+    /** One axis beam: a long soft band through (x, y) at an angle, clear at both edges, in one colour */
+    private static void beam(Canvas c, float fw, float fh, float x, float y, float deg, int colour, String name) {
+        float len = (float) Math.hypot(fw, fh) * 0.75f, half = Math.max(70f, Math.min(fw, fh) * 0.16f);
+        LinearGradient g = made(name, half, 0, 0, () -> new LinearGradient(-half, 0, half, 0, new int[] {colour & 0x00FFFFFF, colour, colour & 0x00FFFFFF}, new float[] {0, 0.5f, 1}, Shader.TileMode.CLAMP));
+        AXIS_AT.setTranslate(x, y);
+        AXIS_AT.postRotate(deg);
+        g.setLocalMatrix(AXIS_AT);
+        FILL.setShader(g);
+        c.save();
+        c.rotate(deg, x, y);
+        c.drawRect(x - len, y - half, x + len, y + half, FILL);
+        c.restore();
+        FILL.setShader(null);
+    }
+
+    /** The lattice: fine diagonal lines in violet and cyan, made once at half a pixel per dp, the same every time */
+    private static Bitmap axisoGrid(float fw, float fh) {
+        float q = 0.5f;
+        Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(fw * q)), Math.max(1, Math.round(fh * q)), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.scale(q, q);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.1f);
+        float sp = 56f;
+        p.setColor(0x337B6CFF);
+        for (float k = -fh; k <= fw + fh; k += sp) c.drawLine(k, 0, k + fh, fh, p);
+        p.setColor(0x266FE3FF);
+        for (float k = 0; k <= fw + 2 * fh; k += sp) c.drawLine(k, 0, k - fh, fh, p);
+        return b;
+    }
 
     // ---- Aurora: bands of light that move across the field, and still stars ----
 

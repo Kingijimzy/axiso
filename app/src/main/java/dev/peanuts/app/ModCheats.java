@@ -15,7 +15,7 @@ import dev.peanuts.mods.CheatSources;
 
 /**
  * the one merged cheat file a start hands the host (DM_CHEATS), from the game's cheat sources (dev.peanuts.mods.CheatSources: the cheats that come
- * with the app, the player's imports) and the enabled mods' cheat files (dev.peanuts.mods, a mod's cheats/ folder). A Peanuts Native file in upstream's launcher
+ * with the app, the player's imports) and the enabled mods' cheat files (dev.peanuts.mods, a mod's cheats/ folder). A Axiso file in upstream's launcher
  * package, as ScreenMode.java: Cheats' entries and toggles are package-private. No Android classes.
  * <p>
  * The host reads one cheats folder. {@link #install} writes &lt;build&gt;.txt there with every cheat the game has (CheatSources.merge: one unique name each, the

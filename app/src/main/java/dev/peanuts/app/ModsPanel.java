@@ -19,7 +19,7 @@ import dev.peanuts.mods.ModsTab;
 
 /**
  * the in-game panel's Mods tab (SPEC-mod-menu.md Package C; dev.peanuts.mods.ModsTab) in upstream's SidePanel, whose tabs, close and look are
- * package-private. A Peanuts Native file in upstream's launcher package, as CheatsBridge.java. SidePanel's hooks:
+ * package-private. A Axiso file in upstream's launcher package, as CheatsBridge.java. SidePanel's hooks:
  * <ul>
  * <li>open: {@link #opening} gives the tabs (Performance, Display, Controls, Mods, General; Mods only when the game has cheats or mods and neither Settings ›
  *     App › Mods tab nor the game's Show in the game hides it) and the tab to open on (the last one shown, by name, kept across runs);</li>   <!-- #827 -->

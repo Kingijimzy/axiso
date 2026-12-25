@@ -10,7 +10,7 @@ import android.util.Log;
 import android.widget.ImageView;
 
 /**
- * Peanuts Native: the CRT filter on the companion's page (the second screen), when Settings › Graphics › CRT filter › "Also on the bottom screen" is on.
+ * Axiso: the CRT filter on the companion's page (the second screen), when Settings › Graphics › CRT filter › "Also on the bottom screen" is on.
  * The top screen's look is drawn by the present (engine/gfx/vk_android/crt/crt.frag, DM_VK_CRT); the companion's page is an ImageView of a bitmap the host
  * rasterises (CompanionPage), so the same looks are drawn here as an AGSL RuntimeShader set on that view (RenderEffect, Android 13 and later). The shader is
  * crt.frag's math, kept in step with it by hand: change one, change the other. The look follows the top screen's choice for the game (CrtFilter), live.

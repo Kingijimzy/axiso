@@ -39,6 +39,25 @@
         <item name="pnWarnTint">@color/pn_classic_warn_tint</item>
     </style>
 
+    <!-- Axiso, this app's own theme and the first one: an ink-violet ground under a lattice of violet and cyan light, electric lime buttons and a cyan focus -->
+    <style name="PeanutsColors.Axiso" parent="">
+        <item name="pnBg">#FF0B0917</item>
+        <item name="pnCard">#FF15112A</item>
+        <item name="pnCardStroke">#FF2C2450</item>
+        <item name="pnTint">#FF201A3D</item>
+        <item name="pnPrimary">#FFD4F25E</item>
+        <item name="pnPrimaryDeep">#FFB8DB3C</item>
+        <item name="pnOnPrimary">#FF1B2405</item>
+        <item name="pnText">#FFF3EEFF</item>
+        <item name="pnText2">#FFB6ABDA</item>
+        <item name="pnAccent">#FF6FE3FF</item>
+        <item name="pnLeaf">#FF7FE3A8</item>
+        <item name="pnOnLeaf">#FF062616</item>
+        <item name="pnDanger">#FFFF8A9A</item>
+        <item name="pnDangerTint">#FF3A1522</item>
+        <item name="pnWarnTint">#FF322B12</item>
+    </style>
+
     <!-- True black, the cards only just above it -->
     <style name="PeanutsColors.Black" parent="">
         <item name="pnBg">#FF000000</item>

@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * The catalogue (peanuts-docs/development/BUILD-KITS.md, "The catalogue"): the mods Get mods offers, each with where it comes from (a {@link ModSource}), what its makers
- * allow, the mod kit that converts it, and how it plays in Peanuts Native per mod version and game version. Its rows are the entry rows of the signed mod kit
+ * allow, the mod kit that converts it, and how it plays in Axiso per mod version and game version. Its rows are the entry rows of the signed mod kit
  * list (dev.peanuts.build.ModKits): entry, title ID, entry, field, value... An app of 0.1.10 or later passes that kind over. No Android here: ModCatalogJvmTest.
  */
 public final class ModCatalog {

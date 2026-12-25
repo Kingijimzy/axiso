@@ -148,7 +148,7 @@ final class UpdateCheck {
         String tag() { return release.tag; }
     }
 
-    // a tag may end in "-<number>" (v0.1.3-1). Peanuts Native 0.1.1 and 0.1.2 close on Android 13 and older when their update page opens (ReleaseNotes
+    // a tag may end in "-<number>" (v0.1.3-1). Axiso 0.1.1 and 0.1.2 close on Android 13 and older when their update page opens (ReleaseNotes
     // called an API 34 method), and they take only a bare vX.Y.Z: a release tagged with the suffix is one they do not see, so it cannot close them. Every Peanuts
     // release from 0.1.3 on is tagged so. The suffix is not part of the version; "-rc1" and other words are still not releases.
     // A fourth number is a hotfix of X.Y.Z (v0.1.11.1: above 0.1.11, below 0.1.12; a missing one is 0). Every app up to 0.1.10 matches a tag whole against three

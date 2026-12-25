@@ -67,7 +67,7 @@ class ThemeColours(unittest.TestCase):
         declared = set(re.findall(r'<attr name="(pn[A-Za-z0-9]+)" format="color" />', THEMES_XML.read_text(encoding='utf-8')))
         self.assertEqual(declared, attrs)
         s = styles()
-        self.assertEqual(sorted(s), sorted(['Classic', 'Black', 'Aurora', 'Contours', 'Horizon', 'Paper', 'Monochrome', 'Frost', 'Iridescent', 'Glass', 'GameArt', 'Winter']))
+        self.assertEqual(sorted(s), sorted(['Classic', 'Axiso', 'Black', 'Aurora', 'Contours', 'Horizon', 'Paper', 'Monochrome', 'Frost', 'Iridescent', 'Glass', 'GameArt', 'Winter']))
         for name, items in s.items():
             self.assertEqual(set(items), attrs, name)
 
@@ -92,7 +92,7 @@ class ThemeColours(unittest.TestCase):
     def test_java_knows_every_theme_and_its_mark(self):
         java = THEMES_JAVA.read_text(encoding='utf-8')
         keys = re.findall(r'(\w+) = "([a-z]+)"', java.split('ALL')[0])
-        names = {'classic': 'Classic', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
+        names = {'classic': 'Classic', 'axiso': 'Axiso', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
                  'mono': 'Monochrome', 'frost': 'Liquid frost', 'iridescent': 'Iridescent', 'glass': 'Lens', 'gameart': 'Game art', 'custom': 'Custom',
                  'winter': 'Winter'}
         self.assertEqual(sorted(v for _, v in keys), sorted(names))

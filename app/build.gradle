@@ -7,7 +7,8 @@ plugins {
 // The games this APK runs: -PnxGames=<title ID>,<title ID>,... (default: gradle.properties' nxGames, every game supported on Android). Each has its profile (games/<title ID>) compiled into a host of its
 // own, libnxhost_<title ID>.so with its libnxlaunch_<title ID>.so (src/main/cpp/CMakeLists.txt): the host has its profile compiled in, as engine/host/Makefile's GAME, so a game
 // runs only in an APK built with its profile. The first is the default (the graphics self-test loads its host)
-def nxGames = (providers.gradleProperty('nxGames').getOrElse('') ?: providers.gradleProperty('nxGame').getOrElse('')).split(',').collect { it.trim() }.findAll { it }.unique()
+// Axiso: nxExtraGames (gradle.properties) adds Switch 1 profiles that upstream Peanuts Native has not put on its release list yet.
+def nxGames = ((providers.gradleProperty('nxGames').getOrElse('') ?: providers.gradleProperty('nxGame').getOrElse('')) + ',' + providers.gradleProperty('nxExtraGames').getOrElse('')).split(',').collect { it.trim() }.findAll { it }.unique()
 if (!nxGames) throw new GradleException('nxGames: no game (gradle.properties names every supported one; -PnxGames=<title ID>,... builds fewer)')
 nxGames.each { g ->
     if (!(g ==~ /[0-9A-F]{16}/)) throw new GradleException("nxGames: each game must be a title ID (16 upper-case hex digits), not $g")
@@ -50,7 +51,7 @@ def nxAppId = providers.gradleProperty('nxAppId').getOrElse(nxApp)   // -PnxAppI
 if (nxAppId && !(nxAppId ==~ /[a-z][a-z0-9]*/)) throw new GradleException("nxAppId must be lower-case letters and digits, not $nxAppId")
 // the release is "Peanuts Native" without -PnxLabel (0.1.11's first APK said "Banana Native peanuts"); any other build of the app "Peanuts Native dev",
 // one beside it "Peanuts Native <its -PnxAppId>" (-PnxAppId=peanutstest: "Peanuts Native peanutstest"), another test app "Peanuts Native <its -PnxApp>"
-def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxRelease ? 'Peanuts Native' : nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
+def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxRelease ? 'Axiso' : nxApp ? "Axiso ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
 // The build tag the launcher shows over the game and in its main screen, and writes as the first line of each game log: branch@commit[+dirty] (no build time: the commit and the signer identify a build)
 def gitOut = { List<String> a -> try { providers.exec { commandLine(['git'] + a); ignoreExitValue = true }.standardOutput.asText.get().trim() } catch (Exception e) { '' } }
 def commit = gitOut(['rev-parse', '--short=12', 'HEAD'])
@@ -61,7 +62,7 @@ def dirty = gitOut(['status', '--porcelain', '--untracked-files=no']) ? '+dirty'
 // The commit stays in each log's "nxnative <version> (<commit>)" line. Empty for any other app
 def peanutsVersionFile = file('../VERSION')
 def peanutsVersion = providers.gradleProperty('nxVersion').getOrElse(peanutsVersionFile.isFile() ? peanutsVersionFile.text.trim() : '0.0.0')
-def nxPeanutsId = nxApp == 'peanuts' ? "peanuts-native-${peanutsVersion}" + (nxRelease ? '' : '-dev') : ''
+def nxPeanutsId = nxApp == 'peanuts' ? "axiso-native-${peanutsVersion}" + (nxRelease ? '' : '-dev') : ''
 // Lossless Scaling frame generation (GPL-3.0-or-later, engine/gfx/vk_android/lsfg): in by default, which makes the APK GPL-3.0-or-later; -PnxLsfg=false builds without it (the packer's libdmsh_xlate.so is GPL-3.0-or-later too: app/NOTICE.md)
 def nxLsfg = providers.gradleProperty('nxLsfg').getOrElse('true') != 'false'
 // ZeroFG frame generation (third_party/zerofg, Apache-2.0): in by default, the frame generator when there is no Lossless.dll (DM_FG_BACKEND); -PnxZerofg=false builds without it.
@@ -482,8 +483,8 @@ android {
     ndkVersion '28.2.13676358'
 
     defaultConfig {
-        applicationId nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // nxAppId
-        resValue 'string', 'app_name', nxApp ? nxLabel : 'Peanuts Native test'
+        applicationId providers.gradleProperty('nxPackage').getOrElse(nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android')   // -PnxPackage=dev.axiso.native: Axiso's own package
+        resValue 'string', 'app_name', nxApp ? nxLabel : 'Axiso test'
         minSdk nxMinSdk   // 31 (see nxMinSdk above)
         targetSdk 35
         versionCode nxVersionCode

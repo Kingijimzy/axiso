@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Peanuts: the launcher icon's peanut (ic_peanut_happy) smaller than the header's (inset 4 %), so it keeps room to the round mask's top and bottom, and the variant's badge
-     (src/variant-test). Replaces src/main's ic_launcher_foreground.xml, which layers the same two at full size. -->
+<!-- Axiso: the launcher icon's mark (ic_launcher_axiso, the two axes of light) and the variant's badge
+     (src/variant-test; the Peanuts app's overlay, src/peanuts/res, replaces the badge with an empty one) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><inset android:drawable="@drawable/ic_peanut_happy" android:inset="4%" /></item>
+    <item android:drawable="@drawable/ic_launcher_axiso" />
     <item android:drawable="@drawable/ic_launcher_badge" />
 </layer-list>

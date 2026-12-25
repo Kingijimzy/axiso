@@ -13,7 +13,7 @@ import dev.peanuts.app.R;
 import java.io.File;
 
 /**
- * Android's Clear storage for this app (the manifest's manageSpaceActivity: Settings › Apps › Peanuts Native › Storage shows Manage space in its place).
+ * Android's Clear storage for this app (the manifest's manageSpaceActivity: Settings › Apps › Axiso › Storage shows Manage space in its place).
  * Clearing the app's data takes the saves, their backups and the builds in the app's storage with it (AppStorage.root), which players did after an update
  * to get past a setup that did not go on, and lost their saves. This page says what goes, with the sizes, before anything is deleted; Delete all is
  * Android's own clear (ActivityManager.clearApplicationUserData), Cancel the default.

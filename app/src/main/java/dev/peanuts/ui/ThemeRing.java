@@ -56,6 +56,14 @@ final class ThemeRing {
             p.setShader(null);
             p.setAlpha(alpha);
             switch (key) {
+                case Themes.AXISO:   // the two axes' light: lime at the top left into cyan at the bottom right, a thin cyan line outside it
+                    p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, null));
+                    stroke(c, cx, cy, r, 3.5f);
+                    p.setShader(null);
+                    p.setColor(0x996FE3FF);
+                    p.setAlpha(alpha / 2);
+                    stroke(c, cx, cy, r + 6 * d, 1.2f);
+                    break;
                 case Themes.AURORA:
                     p.setShader(new SweepGradient(cx, cy, new int[] {0xFF74E0AE, 0xFF19B5C2, 0xFFB9A4FF, 0xFF74E0AE}, null));
                     stroke(c, cx, cy, r, 3.5f);

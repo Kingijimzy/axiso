@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Axiso: the launcher icon's mark. Two axes of light, lime and cyan, cross at a bright node on the ink-violet ic_launcher_background,
+     over a faint lattice. Drawn inside the adaptive icon's centre so it stays inside every launcher's mask. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M20,92 L88,22" android:fillColor="#00000000" android:strokeColor="#267B6CFF" android:strokeWidth="1" />
+    <path android:pathData="M20,22 L88,92" android:fillColor="#00000000" android:strokeColor="#1F6FE3FF" android:strokeWidth="1" />
+    <path android:pathData="M20,58 L58,22" android:fillColor="#00000000" android:strokeColor="#267B6CFF" android:strokeWidth="1" />
+    <path android:pathData="M50,92 L88,58" android:fillColor="#00000000" android:strokeColor="#1F6FE3FF" android:strokeWidth="1" />
+    <path android:pathData="M27,79 L81,29" android:fillColor="#00000000" android:strokeColor="#FFD4F25E" android:strokeWidth="8" android:strokeLineCap="round" />
+    <path android:pathData="M27,29 L81,79" android:fillColor="#00000000" android:strokeColor="#FF6FE3FF" android:strokeWidth="8" android:strokeLineCap="round" />
+    <path android:pathData="M54,54 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M54,54 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z" android:fillColor="#00000000" android:strokeColor="#B3FFFFFF" android:strokeWidth="1.5" />
+</vector>

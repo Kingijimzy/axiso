@@ -27,7 +27,7 @@ import dev.peanuts.mods.CheatSources;
 
 /**
  * Game settings' Cheat files for every game, on the game's cheat sources (dev.peanuts.mods.CheatSources) instead of upstream's imported/ folder. A
- * Peanuts Native file in upstream's launcher package, as ModCheats.java: Prefs, Pack, Profile, Ui and PadFocus are package-private. CheatsUi.rows asks
+ * Axiso file in upstream's launcher package, as ModCheats.java: Prefs, Pack, Profile, Ui and PadFocus are package-private. CheatsUi.rows asks
  * {@link #filesRow} for the row (hook); the sheet, its pickers and their results are here (LibrarySettings.result asks {@link #result} first).
  * <ul>
  * <li>Import cheat file… takes a .txt or a .zip, Import cheat folder… a folder, each in the Atmosphère, Eden / Yuzu or Ryujinx layout or as a bare build file
