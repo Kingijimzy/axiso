@@ -15,8 +15,9 @@ Axiso is a fork of [Peanuts Native](https://github.com/igawa6/peanuts-native) (G
 
 ## What games it runs
 
-### Supported games
+## Supported games
 
+- **Full list**: [Supported games](peanuts-docs/players/supported-games.md).
 - **Switch 1 games**: yes, from your own dump (NSP/XCI/NSZ/XCZ or a `.nup`). Axiso is a porting app, not an emulator: the game's own code runs on the phone and its graphics run on Vulkan (the same method as the Witcher 3 – Native [Ghost Edition] port).
 - **PC (Windows) games**: no, not yet. A PC game port turns one game's x86 `.exe` into native C with a static recompiler (pcrecomp and similar tools), then runs it with a Windows host and Direct3D on Vulkan. It is one port per game, so it needs its own project.
   No PC port is in this APK, and the app has no PC-game button, because there is nothing behind it yet. Study and plan: [peanuts-docs/development/PC-GAMES.md](peanuts-docs/development/PC-GAMES.md).
@@ -61,6 +62,11 @@ Build settings used by the workflow (all read by `app/build.gradle`):
 3. Tap **Build**. The phone rewrites the game's code and translates its shaders (5 to 40 minutes).
 4. Tap **Play**. Use the on-screen controller, a gamepad, or touch.
 
+### Saves
+
+A game's saves are in its page: **Save data**. The saves folder is a normal folder on the phone. If a sync or backup app copies it,
+tell that app to leave out the working files Axiso makes: `*.lock`, `*.work`, `*.new`, `*.pend1`, `.*.copying`.
+
 ## Legal
 
 ### Your keys and games
@@ -70,6 +76,7 @@ Build settings used by the workflow (all read by `app/build.gradle`):
 
 ### License terms
 
+- The project is licensed GPL-3.0-or-later.
 - The APK is a GPL-3.0 work as a whole (see [NOTICE](NOTICE) and [app/NOTICE.md](app/NOTICE.md)).
   If you share the APK, share this repository and the commit it was built from.
 - Not affiliated with Nintendo. "Nintendo Switch" is a trademark of Nintendo.
