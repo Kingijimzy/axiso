@@ -27,7 +27,7 @@ the device, on its own storage or its SD card. Then:
    **Updates and DLC in a folder of their own? Add it too**. Tap **Continue**.
 6. **Keep your games up to date?**: new games and fixes come as small build kits, without an app update. Leave **Look for
    new kits** on and the app looks once a day on Wi-Fi, or turn it off. Tap **Continue**.
-7. **All set**: the peanut springs open, **Setting up Peanuts Native** shows while the app reads your folders, and
+7. **All set**: the peanut springs open, **Setting up Axiso** shows while the app reads your folders, and
    Home shows your games as covers. A game that can be built reads **Build needed** on its cover.
 8. Tap a cover. The game's page opens, and its main button reads **Build**. Check the game files the page lists, then
    tap **Build**. On Android 13 and newer, Android asks whether the app may send notifications: allow it, so you see
