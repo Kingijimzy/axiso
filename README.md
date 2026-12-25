@@ -15,6 +15,8 @@ Axiso is a fork of [Peanuts Native](https://github.com/igawa6/peanuts-native) (G
 
 ## What games it runs
 
+### Supported games
+
 - **Switch 1 games**: yes, from your own dump (NSP/XCI/NSZ/XCZ or a `.nup`). Axiso is a porting app, not an emulator: the game's own code runs on the phone and its graphics run on Vulkan (the same method as the Witcher 3 – Native [Ghost Edition] port).
 - **PC (Windows) games**: no, not yet. A PC game port turns one game's x86 `.exe` into native C with a static recompiler (pcrecomp and similar tools), then runs it with a Windows host and Direct3D on Vulkan. It is one port per game, so it needs its own project.
   No PC port is in this APK, and the app has no PC-game button, because there is nothing behind it yet. Study and plan: [peanuts-docs/development/PC-GAMES.md](peanuts-docs/development/PC-GAMES.md).
@@ -45,6 +47,15 @@ Build settings used by the workflow (all read by `app/build.gradle`):
 
 ## Play
 
+### What you need
+
+- Your own dump of a Switch 1 game (NSP/XCI/NSZ/XCZ, a dump folder, or a `.nup`).
+- Your own `prod.keys`.
+- Your own firmware dump.
+- An arm64 (64-bit ARM) Android phone or handheld.
+
+### Getting started
+
 1. Make a dump of a Switch 1 game you own and put the folder (or the `.nup`) on the phone.
 2. Open Axiso, tap **+**, pick the dump.
 3. Tap **Build**. The phone rewrites the game's code and translates its shaders (5 to 40 minutes).
@@ -52,13 +63,22 @@ Build settings used by the workflow (all read by `app/build.gradle`):
 
 ## Legal
 
+### Your keys and games
+
 - Use only games you dumped from your own console. Whether dumping is allowed depends on where you live.
 - This repository contains no games, no keys, no firmware and no links to them.
+
+### License terms
+
 - The APK is a GPL-3.0 work as a whole (see [NOTICE](NOTICE) and [app/NOTICE.md](app/NOTICE.md)).
   If you share the APK, share this repository and the commit it was built from.
 - Not affiliated with Nintendo. "Nintendo Switch" is a trademark of Nintendo.
 
-## Credits
+## FAQ
+
+The FAQ button on the main screen and **Settings › Help › Questions and answers** open answers on the phone, with no browser.
+
+## Credits and license
 
 All engine, tool and profile work is from [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and its contributors,
 built on nxnative (seedds) and other open-source projects listed in [NOTICE](NOTICE). This fork adds only the name, the Axiso look, the in-app FAQ,

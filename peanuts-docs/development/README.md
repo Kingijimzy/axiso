@@ -36,3 +36,6 @@ Building, testing and changing the app, its games and its kits. How a change get
 | [android/NUP.md](android/NUP.md) | Playing and building straight from one `.nup` file |
 | [android/PORTING.md](android/PORTING.md) | The host's Android port: what is Apple-bound and what replaces it |
 | [android/FRONTENDS.md](android/FRONTENDS.md) | Starting a game from an emulator frontend |
+| [AXISO-2.0.md](AXISO-2.0.md) | Axiso 2.0: the architecture map of this fork, the features that already exist, the gaps and the phase plan |
+| [PC-GAMES.md](PC-GAMES.md) | PC (Windows) games in Axiso: the static-recompiler port route, the open-source pieces and which games fit |
+| [PORT-STUDY.md](PORT-STUDY.md) | How real native ports are built: Peanuts Native, Witcher 3 Ghost Edition, PES 2018 and others |

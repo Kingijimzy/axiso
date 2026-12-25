@@ -7,4 +7,5 @@
 | [CONTRIBUTORS.md](CONTRIBUTORS.md) | Everyone who brought code, games and tools, with what they made |
 | [status-log.md](status-log.md) | The status log: what was built and checked on the Thor, by date |
 | [README.github.md](README.github.md) | One line that links the front page, [README.md](../../README.md): this was a copy of it |
+| [FORK.md](FORK.md) | Fork notes: what Axiso changes from Peanuts Native, the games it adds, and what is not done |
 | [credits/](credits/README.md) | The projects Peanuts Native is based on: Banana Native's README pages, kept as they were |
