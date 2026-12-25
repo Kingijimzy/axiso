@@ -82,8 +82,8 @@ jobs:
       - name: Large shader tables
         run: python3 scripts/tables.py get
 
-      - name: On-device packer stage (CPython 3.14, Capstone, lz4, translator, SPIRV-Tools)
-        run: zsh packer/android/build.sh "$RUNNER_TEMP/pnwork"
+      - name: On-device packer stage (CPython 3.14, pack worker, Capstone, lz4, translator, SPIRV-Tools)
+        run: zsh scripts/ondevice-stage.sh "$RUNNER_TEMP/pnwork"
 
       - name: Build APK
         working-directory: app
