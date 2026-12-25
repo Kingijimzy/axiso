@@ -23,9 +23,11 @@ jobs:
           git config user.email "Kingijimzy@users.noreply.github.com"
           git apply --check /tmp/axiso-full.patch
           git apply /tmp/axiso-full.patch
-          git rm -q .github/workflows/one-time-apply.yml
+          rm -f .github/workflows/build-apk.yml
+          git rm -q --ignore-unmatch .github/workflows/one-time-apply.yml
           git add -A
           git commit -m "Axiso: rename, Axiso theme (default), new launcher icon and in-app FAQ" -m "Fork of igawa6/peanuts-native (GPL-3.0-or-later) for the axiso package id. Includes 84 extra Switch 1 game profiles, the Axiso theme and backdrop, a new launcher icon, an in-app FAQ dialog and a GitHub Actions APK build."
           git log --oneline -3
+          git show --stat --oneline HEAD | tail -3
       - name: Push
         run: git push origin HEAD:main
