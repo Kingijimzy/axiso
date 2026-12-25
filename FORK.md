@@ -20,7 +20,7 @@ Base: `igawa6/peanuts-native` `main`, VERSION 0.2.3 (commit 7e40b77, 2026-12-25)
 
 Everything else (engine, packer, profiles, docs, licenses) is upstream, unchanged.
 
-Not done: PC (Windows) game support. Axiso runs Switch 1 games only. Study and plan: [peanuts-docs/development/PC-GAMES.md](peanuts-docs/development/PC-GAMES.md).
+Not done: PC (Windows) game ports. Axiso runs Switch 1 game ports only. Axiso is a porting app, not an emulator: the PC route is a static recompiler per game (pcrecomp and similar tools), not Wine. Study and plan: [peanuts-docs/development/PC-GAMES.md](peanuts-docs/development/PC-GAMES.md).
 Also not changed: the in-app update check (it does nothing, because the package is no longer `dev.nxnative.android.peanuts`),
 and the online/site features (off by default upstream).
 

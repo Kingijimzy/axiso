@@ -1,142 +1,110 @@
-# PC (Windows) games in Axiso: study and plan
+# PC (Windows) games in Axiso: the port route
 
-Status: study only. Nothing in this file is built yet. Axiso today runs Switch 1 games only.
+Status: study and plan only. No PC port is in the APK yet. Axiso runs Switch 1 game ports only.
 Date: 2026-12-25.
 
-This file records how other open-source projects run PC games (or port console games) on ARM64 Android,
-what parts can be reused, what must be written, and the steps for Axiso.
+Axiso is a **porting app**, not an emulator. A game port is a native Android app: the game's own code runs
+on the phone's ARM64 CPU, its graphics run on Vulkan, and no console or Windows system is imitated at run time.
+The Witcher 3 – Native [Ghost Edition] port is the reference: it is built from the Switch Complete Edition,
+runs the game's code natively on the phone, rebuilds the graphics on Vulkan, and is one app for one game.
 
-## 1. Why PC games are a different job from Switch games
+This file says how Axiso ports Switch 1 games today, and what a PC (Windows) game port needs.
 
-A Switch game is ARM64 code. Axiso already has a Switch layer (the upstream Peanuts engine): it loads the
-user's own dump, runs the game's ARM64 code and reimplements the Switch system calls.
+## 1. Axiso already does this for Switch 1 games
 
-A PC game is x86 or x86_64 code and calls Windows DLLs (`kernel32.dll`, `d3d11.dll`, ...). An ARM64 phone
-cannot run either of those as they are. PC support needs three new layers that the Switch engine does not have:
+Peanuts Native (the upstream engine in this fork) has the three parts of a port:
 
-1. **CPU layer**: translate x86 / x86_64 instructions to ARM64.
-2. **Windows layer**: answer Windows API calls with Android/Linux calls. This is Wine.
-3. **Graphics layer**: turn Direct3D into Vulkan (DXVK, VKD3D) or OpenGL (WineD3D), plus a Vulkan driver
-   that works well on the phone's GPU (Mesa Turnip on Adreno).
-
-The Switch engine gives none of these. So PC support is "Axiso plus a second engine", not a small patch.
-
-## 2. What others do (studied 2026-12-25)
-
-### A. Dynamic translation + Wine container: Winlator (the common route)
-
-- Project: `brunodev85/winlator`, LGPL-2.1. Latest release v11.3.0 (Dec 2026), APK about 150 MB.
-  On first start it unpacks about 400 MB of system files.
-- Parts it bundles: Wine (Windows API), Box64 and Box86/Box64 (x86_64 and x86 to ARM64), DXVK (Direct3D
-  9/10/11 to Vulkan), VKD3D (Direct3D 12 to Vulkan), D8VK (Direct3D 8), CNC DDraw (old DirectDraw games),
-  WineD3D, Mesa Turnip / Zink / VirGL / Vortek / Gladio (graphics drivers over the phone's GPU), PRoot
-  (a Linux root filesystem without root), ALSA audio, glibc patches.
-- How it works: each game runs in a "container" (a Wine prefix). PRoot starts the container, Box64 runs
-  the x86_64 game `.exe`, Wine loads the Windows DLLs, DXVK translates game graphics to Vulkan calls on the
-  phone's driver, a small ALSA layer sends sound to Android audio. Touch input is mapped to keyboard, mouse
-  and XInput gamepad.
-- Strengths: one engine runs many games; per-game settings (DLL overrides, Box64 settings, resolution,
-  DXVK version, driver choice).
-- Limits: it is a translation, not native speed. Games that use anti-cheat (kernel drivers), heavy DRM,
-  or some launchers do not work. 32-bit games need 32-bit support (Box86 or Wine WOW64). Support differs by
-  GPU: Turnip is strong on Adreno (Qualcomm); Mali and others are weaker.
-- Source: <https://github.com/brunodev85/winlator>, <https://www.phoronix.com/news/Hangover-10.11-Released>.
-
-### B. Wine built for ARM64 + emulator DLLs: Hangover
-
-- Project: `AndreRH/hangover`, LGPL-2.1. Runs Win64 and Win32 programs on ARM64 Linux.
-- Key idea: only the game's own code is emulated. It uses "ARM64EC" Wine with FEX emulator DLLs
-  (`libarm64ecfex.dll` for x86_64, `libwow64fex.dll` for 32-bit x86 inside Wine's WOW64), and Box64 as an
-  option. Wine itself runs natively on ARM64, which is faster than running all of Wine under Box64.
-- On Android it is usable only through Termux today (X11), because it is a Linux tool. FEX-Emu's own FAQ
-  says Android is not a target for FEX; the useful piece for an Android app is FEXCore as an in-process JIT
-  library, which some Android ports already embed.
-- Source: <https://github.com/AndreRH/hangover>, <https://wiki.fex-emu.com/index.php/FAQ>,
-  <https://www.phoronix.com/news/Hangover-11.0-Released>.
-
-### C. Static recompiler (ahead-of-time port): N64Recomp, Xrecomp
-
-- N64Recomp (MIT) reads a game binary, splits it into functions and translates each instruction into C once,
-  before play. A normal C compiler then builds a native program for the phone. Nothing is translated while
-  playing, and the result can be much faster than a runtime translator. N64 games (Zelda 64: Recompiled)
-  and Xbox 360 tools (XenonRecomp, ReXGlue) use this.
-- Xrecomp (`Venom4454/Xrecomp`) does it on the phone for six console CPUs (MIPS, PowerPC, x86 Xbox, ARM),
-  then builds a native Android app. That is close to the Axiso idea: "point the app at your own dump,
-  press Prepare once, press Play". Its x86 lifter (original Xbox, Pentium III) is the nearest open-source
-  example of static x86 translation to ARM64 for a game.
-- For PC games the static route still needs the Windows API layer (Wine) and the graphics layer (DXVK).
-  It also needs one Prepare pass per game, and code that is only found at run time must be compiled later
-  or run in an interpreter. So static recompiling *PC* games is a research project, not the short path.
-- Source: <https://github.com/N64Recomp/N64Recomp>, <https://github.com/Venom4454/Xrecomp>.
-
-### What is the practical route for Axiso
-
-Route A (Wine + Box64 + DXVK, like Winlator) with the CPU part swapped to a stronger one later (FEXCore
-or a static pass for hot code). It is the only route that runs many different PC games with one engine.
-
-## 3. Game types and what each one needs
-
-| Game type | Needs | State in the open-source stack |
+| Part | What it is | Where |
 |---|---|---|
-| Direct3D 9, 10, 11 | DXVK on Vulkan | Works on many games; needs good Vulkan driver (Turnip on Adreno) |
-| Direct3D 12 | VKD3D-Proton | Works on some games; needs Vulkan 1.3 features |
-| Direct3D 8 and older DirectDraw | D8VK, CNC DDraw, WineD3D | Partial; old 2D games often work |
-| OpenGL games | Wine's opengl32 over the phone's GLES (Gladio) or Zink | Partial |
-| Native Vulkan games | Windows `vulkan-1.dll` to the phone's Vulkan | Limited |
-| 32-bit x86 games | Box86 / Wine WOW64 + FEX 32-bit DLL | Works, slower |
-| 64-bit x86_64 games | Box64 / FEX | Works, best supported |
-| .NET / XNA games | Wine Mono or real .NET in the prefix | Some work |
-| Launchers (Steam, Epic), DRM | Windows services, network, CEF | Mostly fail or need manual work |
-| Anti-cheat (EAC, BattlEye), kernel drivers | Ring-0 access | Do not work |
-| Engines: Unreal, Unity, custom | `d3dcompiler_47.dll`, `vcrun` DLLs, per-game settings | Depends on the game |
+| Code | The game's own ARM64 code runs natively. The rewriter (`packer/patch_nso.py`) changes the code the phone cannot run as it is (system calls, atomics, jump tables) and adds hooks. | `packer/` |
+| System | A host that answers the Switch's system calls and services with the phone's own kernel, memory, threads and audio. | `engine/host/` |
+| Graphics | The game's shaders are translated to SPIR-V and its graphics replayed on Vulkan. | `engine/gfx/`, `third_party/ryujinx` |
 
-This is why "different types of games" needs per-game settings (a profile per `.exe`) — the same idea as
-Axiso's Switch profiles, but for Windows: DLL overrides, Box64 environment, DXVK version, resolution, input map.
+On the phone, **Build** runs the rewriter and the shader translation for one game, and **Play** starts that
+packed game. A profile per game (`games/<title ID>/`, `profiles/<title ID>.profile.bin`) holds what the
+rewriter and the host need for that game. That is why the APK carries a profile for The Witcher 3: Wild Hunt:
+it is a Switch 1 port, like the Ghost Edition, made by the Peanuts engine.
 
-## 4. What Axiso would need to add (plan)
+## 2. What a PC (Windows) game port needs
 
-### Phase 0 — study (this file)
+A PC game is x86 or x86_64 code in a `.exe`, and it calls Windows DLLs (`kernel32.dll`, `d3d9.dll`,
+`d3d11.dll`, ...). To port it, three parts take the place of the Switch parts:
+
+1. **Code: static recompiler.** Read the `.exe`, find its functions, translate each x86 instruction to C once,
+   before play. A normal C compiler then builds that C for ARM64. No translation runs while playing.
+2. **System: a Windows host.** The lifted C calls Windows functions. A host implements those functions on
+   Android/Linux (files, threads, timers, registry, window) instead of loading Windows DLLs.
+3. **Graphics: Direct3D to Vulkan.** DXVK Native turns Direct3D 9/10/11 calls into Vulkan. The phone's Vulkan
+   driver draws the game. Direct3D 8 and older need extra work.
+
+### The open-source pieces that already exist
+
+| Piece | What it gives | License |
+|---|---|---|
+| [pcrecomp](https://github.com/sp00nznet/pcrecomp) | Tools to read a PE, find functions, lift x86-16/32/64 to C, and runtimes: `recomp32`, `recomp64_cpu` (CPU state, threads, memory), `win32hle` (a Win32 implementation on POSIX/SDL2: PE loader, window, GDI, DirectDraw, DirectSound, COM, registry), `recomp16` (DOS) | MIT |
+| [NFSU2 Recompiled](https://github.com/codepdbh/nfsu2-recompiled) | A working example of the whole route on Android: `SPEED2.EXE` (x86-32) lifted to 27,742 C functions, Android ARM64 host, DXVK Native on Vulkan, AAudio sound, touch controls; 35 to 51 FPS on a Snapdragon 8 Gen 3 | MIT (tooling) |
+| [Don't Starve recomp](https://github.com/fernandoalves25/dontstarve-recomp) | A second `pcrecomp` example: a 32-bit Windows `.exe` lifted to native ARM64 C for a handheld | see repo |
+| [recomp-kit](https://github.com/veritr1x/recomp-kit) | A reusable kit: 32-bit x86 Windows games to native apps for Android, iOS, macOS, Linux, Windows, with no JIT | see repo |
+| [NocturneRecomp](https://github.com/birabittoh/NocturneRecomp) | Static recompilation with an Android build (Xbox 360 PowerPC to arm64), on the ReXGlue SDK | MIT |
+| [redalert2-recomp](https://github.com/sp00nznet/redalert2-recomp) | `pcrecomp` on a Win32 game (Red Alert 2 + Yuri's Revenge): 48,000+ functions, playable | MIT |
+| [DXVK Native](https://github.com/K0bin/dxvknative) | Direct3D 9/10/11 to Vulkan as a native library, with an Android build | zlib |
+| [Remill](https://github.com/lifting-bits/remill) / [McSema](https://github.com/lifting-bits/mcsema) | x86/x86_64 (and more) to LLVM IR, then LLVM compiles to ARM64; McSema reads PE too. An alternative lifter for later | AGPL-3.0 |
+
+Sources checked on 2026-12-25.
+
+## 3. Which PC games can be ported this way
+
+A PC port is **one port per game**: the lifted code is tied to that game's `.exe` and build. This is the same
+as Ghost Edition being one app for The Witcher 3.
+
+| Game type | Fit for a static port |
+|---|---|
+| Single-player, no launcher, DRM-free (GOG, retail disc) | Best. Start here. |
+| 32-bit x86 `.exe` (2000 to 2012 era), Direct3D 8 / 9 / 11 | Best supported: `lift32` is the mature path; DXVK Native covers D3D 9 to 11 |
+| 64-bit x86_64 `.exe`, Direct3D 11 | Newer path (`generate64`, `lift64_cpu`); works on some games, more work per game |
+| OpenGL games | Needs a GL host beside DXVK; extra work |
+| Direct3D 12 / Vulkan games | Not covered by DXVK Native today; very hard |
+| Games with .NET, XNA, Java, or a scripting VM | The VM itself must be ported or rebuilt; most are out of reach |
+| Steam, Epic, Ubisoft launchers | No. The launcher is another program; the port starts the game's `.exe` directly |
+| Anti-cheat (EAC, BattlEye), kernel drivers, heavy DRM (Denuvo, SecuROM, SafeDisc) | No. The code must be unpacked and free of kernel parts before lifting |
+| Online multiplayer services, CEF web views | Mostly out of reach |
+
+So the honest answer to "run different types of PC game" is: each port starts with one game, and the game
+type decides if it is a good first target.
+
+## 4. What Axiso would add (plan)
+
+### Phase 0: study (this file)
 Done. No app change.
 
-### Phase 1 — feasibility check on a device
-- A "device report" screen: Android version, CPU cores, RAM, free storage, Vulkan version, GPU model
-  (Adreno / Mali / other), whether 16 KB pages are supported. This decides what can run at all.
-- Small, honest, useful alone; no game promise.
+### Phase 1: one PC port, proved outside the app
+- Pick one game: single-player, DRM-free, 32-bit x86, Direct3D 9. The player brings their own copy.
+- On a PC: `pcrecomp` tools lift the `.exe` to C; a small Windows host answers its imports; DXVK Native
+  draws it on Vulkan; compile for ARM64 with the Android NDK; run on a phone.
+- This is the `NFSU2 Recompiled` shape. It is a project of its own, and it needs the game file and a phone
+  to test. Without both, this phase cannot start in this chat.
 
-### Phase 2 — one container, one `.exe`
-- Bundle: PRoot, a root filesystem (Wine ARM64 + x86_64/x86 Box64, DXVK, VKD3D), an ALSA-to-Android audio
-  bridge, a Vulkan bridge. The APK grows by about 120-160 MB; the first start unpacks about 400 MB.
-- The app picks a game folder with an `.exe`, makes a Wine prefix (container) per game, runs the `.exe`
-  inside it, shows the game's window on the screen.
-- This phase is the big one: Wine for Android ARM64 must be built and patched (Winlator's patches and
-  glibc patches are the reference; license LGPL-2.1, so changes to Wine stay public).
+### Phase 2: put the PC runtime in Axiso
+- The PC host (Win32 functions on Android: files, threads, window, input, AAudio sound) and DXVK Native
+  become a second native library in the APK, beside the Switch engine.
+- Each port is a module the app can list and start: the game's lifted C (built as a native library or packed
+  data), its config, its touch layout, its save folder. A port is built for one game and one `.exe` build.
+- The Home screen lists PC ports beside Switch ports, marked **PC**. The game page keeps Build / Files / Help.
 
-### Phase 3 — graphics and input
-- Graphics driver choice (system driver, Turnip, Vortek) and wrapper choice (DXVK, VKD3D, D8VK, WineD3D).
-- Touch controls (on-screen buttons, sticks, mouse mode) and physical gamepad to XInput.
+### Phase 3: a second and a third port, then a pattern
+- A second game proves the host is reusable. Each further game is checked against the game-type table in
+  section 3, and only games with a free, legal, DRM-free `.exe` are good targets.
 
-### Phase 4 — per-game profiles ("PC kits")
-- A profile file per game: required DLLs, Box64 flags (`BOX64_DYNAREC_BIGBLOCK`, `BOX64_DYNAREC_SAFEFLAGS`,
-  ...), DXVK version, resolution, env vars, known launch arguments.
-- A "Prepare" step like Axiso's Switch build: check files, set the prefix, write the profile.
+### Size, honestly
+- Phase 1 is weeks of work per game for someone with the game file, a PC toolchain and a phone. It is not
+  a button.
+- Phase 2 is glue, launcher and runtime work of its own, tested on a phone.
+- Axiso can list and start a PC port only when that port exists. The app must not offer a "PC game" button
+  that does nothing.
 
-### Phase 5 — library and UX
-- PC games on the same Home screen as Switch games, marked "PC". A game page with Build / Files / Help
-  (the layout already exists), settings and a "not supported because ..." line with the real reason.
-
-### Licenses to respect
-- Axiso is GPL-3.0-or-later. Reusable parts: Wine (LGPL-2.1-or-later), Box64/Box86 (MIT), DXVK (zlib),
-  VKD3D (LGPL-2.1), Mesa (MIT), FEX (MIT), PRoot (GPL-2.0). Check the exact license text and keep credits
-  and source links. Do not bundle game files, Windows DLLs from a Windows install, or keys.
-
-### Honest size
-- Not days. Phase 2 alone is weeks to months of work by someone who can build and test on a real phone,
-  and each step must be tested on a device (the assistant has no Android device).
-- APK size: about 250-300 MB with both Switch and PC layers.
-
-## 5. What this study says about "just rebrand"
-
-Axiso is a fork of Peanuts Native. The Switch engine is upstream's. Adding PC games does not change that:
-the new layers would mostly be other people's open-source projects (Wine, Box64, DXVK, Mesa), packaged and
-connected by Axiso. That is how Winlator itself is made. The honest Axiso part is the packaging, the
-profiles, the UI and the glue code. That work is real, but it starts at Phase 1, not today with a button.
+### Licenses
+- Axiso is GPL-3.0-or-later. Reusable parts: pcrecomp, NFSU2 Recompiled tooling and recomp-kit (MIT), DXVK
+  Native and DXVK (zlib). McSema and Remill are AGPL-3.0: use them as separate tools, or not at all in the
+  app. Keep credits and source links. Do not bundle game files, game code, Windows DLLs or keys. The lifted
+  code is a derivative of the game's `.exe`: it is made on the player's own machine, from the player's own
+  copy, and is not in the repository.
