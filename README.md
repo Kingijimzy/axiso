@@ -18,6 +18,7 @@ Axiso is a fork of [Peanuts Native](https://github.com/igawa6/peanuts-native) (G
 - **Switch 1 games**: yes, from your own dump (NSP/XCI/NSZ/XCZ or a `.nup`). Axiso is a porting app, not an emulator: the game's own code runs on the phone and its graphics run on Vulkan (the same method as the Witcher 3 – Native [Ghost Edition] port).
 - **PC (Windows) games**: no, not yet. A PC game port turns one game's x86 `.exe` into native C with a static recompiler (pcrecomp and similar tools), then runs it with a Windows host and Direct3D on Vulkan. It is one port per game, so it needs its own project.
   No PC port is in this APK, and the app has no PC-game button, because there is nothing behind it yet. Study and plan: [peanuts-docs/development/PC-GAMES.md](peanuts-docs/development/PC-GAMES.md).
+  How Peanuts Native, the Witcher 3 Ghost Edition, the PES 2018 port and other real ports work: [peanuts-docs/development/PORT-STUDY.md](peanuts-docs/development/PORT-STUDY.md).
 
 The repository contains no game code, keys or firmware.
 
