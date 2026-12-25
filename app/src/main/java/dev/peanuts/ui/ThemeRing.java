@@ -57,7 +57,7 @@ final class ThemeRing {
             p.setAlpha(alpha);
             switch (key) {
                 case Themes.AXISO:   // the two axes' light: lime at the top left into cyan at the bottom right, a thin cyan line outside it
-                    p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, null));
+                    p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, Shader.TileMode.CLAMP));
                     stroke(c, cx, cy, r, 3.5f);
                     p.setShader(null);
                     p.setColor(0x996FE3FF);
