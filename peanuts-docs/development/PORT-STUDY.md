@@ -86,7 +86,7 @@ Also: sp00nznet/pcrecomp (MIT) is the static-recompiler toolbox for x86 PC games
 
 ## 6. What this means for Axiso
 
-1. **Today:** Axiso runs Switch 1 ports with the Peanuts engine. Upstream tested The Witcher 3 profile on a handheld; I did not. The APK is a fork of Peanuts Native, with the changes listed in `FORK.md`.
+1. **Today:** Axiso runs Switch 1 ports with the Peanuts engine. Upstream tested The Witcher 3 profile on a handheld; I did not. The APK is a fork of Peanuts Native, with the changes listed in [FORK.md](../project/FORK.md).
 2. **A port is one project per game.** Every project above picked one game, one build of that game, and the player's own files. No project is a universal "run any game" button.
 3. **Accounts:** no local port needs one. A store copy tied to a launcher account (for example Assassin's Creed Revelations on Steam or Ubisoft Connect, which needs Ubisoft Connect and a one-time online activation) is not a port source. A port starts from files that run without a launcher.
 4. **What would be ours:**
