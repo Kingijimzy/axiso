@@ -41,8 +41,8 @@ gen_runtime_profile.py check-all: 282 profiles, all macros known, schema 0x98e19
 > Task :preReleaseBuild
 > Task :mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :generateReleaseBuildConfig
-> Task :javaPreCompileRelease
 > Task :checkReleaseAarMetadata
+> Task :javaPreCompileRelease
 > Task :processReleaseNavigationResources
 > Task :compileReleaseNavigationResources
 > Task :generateReleaseResValues
@@ -64,20 +64,19 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :compileReleaseShaders NO-SOURCE
 > Task :generateReleaseAssets UP-TO-DATE
 > Task :mergeReleaseAssets
-> Task :checkReleaseDuplicateClasses
-> Task :desugarReleaseFileDependencies
 > Task :processReleaseManifestForPackage
-> Task :mergeExtDexRelease
-> Task :mergeLibDexRelease
+> Task :desugarReleaseFileDependencies
+> Task :checkReleaseDuplicateClasses
 > Task :processReleaseJavaRes NO-SOURCE
-> Task :compressReleaseAssets
+> Task :mergeLibDexRelease
+> Task :mergeExtDexRelease
 > Task :processReleaseResources
+> Task :compressReleaseAssets
 > Task :mergeReleaseJavaResource
-> Task :configureCMakeRelWithDebInfo[arm64-v8a]
 
 > Task :compileReleaseJavaWithJavac
-/home/runner/work/axiso/axiso/app/src/main/java/dev/peanuts/ui/ThemeRing.java:60: error: no suitable constructor found for LinearGradient(float,float,float,float,int[],<null>)
-                    p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, null));
+/home/runner/work/axiso/axiso/app/src/main/java/dev/peanuts/ui/ThemeRing.java:60: error: no suitable constructor found for LinearGradient(float,float,float,float,int[],TileMode)
+                    p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, Shader.TileMode.CLAMP));
                                 ^
     constructor LinearGradient.LinearGradient(float,float,float,float,int,int,TileMode) is not applicable
       (actual and formal argument lists differ in length)
@@ -100,8 +99,8 @@ FAILURE: Build failed with an exception.
 * What went wrong:
 Execution failed for task ':compileReleaseJavaWithJavac'.
 > Compilation failed; see the compiler output below.
-  /home/runner/work/axiso/axiso/app/src/main/java/dev/peanuts/ui/ThemeRing.java:60: error: no suitable constructor found for LinearGradient(float,float,float,float,int[],<null>)
-                      p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, null));
+  /home/runner/work/axiso/axiso/app/src/main/java/dev/peanuts/ui/ThemeRing.java:60: error: no suitable constructor found for LinearGradient(float,float,float,float,int[],TileMode)
+                      p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, new int[] {0xFFD4F25E, 0xFF6FE3FF}, Shader.TileMode.CLAMP));
                                   ^
       constructor LinearGradient.LinearGradient(float,float,float,float,int,int,TileMode) is not applicable
         (actual and formal argument lists differ in length)
@@ -125,5 +124,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 2m 37s
-42 actionable tasks: 42 executed
+BUILD FAILED in 2m 1s
+41 actionable tasks: 41 executed
