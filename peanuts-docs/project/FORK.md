@@ -15,13 +15,15 @@ Base: `igawa6/peanuts-native` `main`, VERSION 0.2.3 (commit 7e40b77, 2026-12-25)
 | `app/src/main/res/drawable/ic_launcher_axiso*.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, `values/colors.xml` | new launcher icon: the two axes of light on an ink-violet background |
 | `app/src/main/java/dev/peanuts/app/MainActivity.java` | in-app FAQ dialog (`showFaq`): the FAQ button and the Settings row show answers on the phone, not in a browser |
 | `app/src/main/AndroidManifest.xml` | "Peanuts Native storage" -> "Axiso storage" |
+| `app/src/main/java/dev/peanuts/axiso` | new pure-Java core for Axiso 2.0 (Phase 1): unified game identity, execution adapter registry, device advice, compatibility book, Port Doctor, Save Guardian; tests in `app/src/jvmtest/java/dev/peanuts/axiso` and `tests/test_axiso_core.py`. Not wired into a screen yet: see [peanuts-docs/development/AXISO-2.0.md](../development/AXISO-2.0.md) |
 | `.github/workflows/build-apk.yml` | new: builds the debug-signed APK on GitHub Actions and uploads it as an artifact |
 | `README.md` | rewritten for this fork |
 
 Everything else (engine, packer, profiles, docs, licenses) is upstream, unchanged.
 
-Not done: PC (Windows) game ports. Axiso runs Switch 1 game ports only. Axiso is a porting app, not an emulator: the PC route is a static recompiler per game (pcrecomp and similar tools), not Wine. Study and plan: [peanuts-docs/development/PC-GAMES.md](peanuts-docs/development/PC-GAMES.md).
-How real ports are built (Peanuts Native, Witcher 3 Ghost Edition, PES 2018, PC and Xbox 360 recompilations), and what would be ours: [peanuts-docs/development/PORT-STUDY.md](peanuts-docs/development/PORT-STUDY.md).
+Not done: PC (Windows) game ports. Axiso runs Switch 1 game ports only. Axiso is a porting app, not an emulator: the PC route is a static recompiler per game (pcrecomp and similar tools), not Wine. Study and plan: [peanuts-docs/development/PC-GAMES.md](../development/PC-GAMES.md).
+How real ports are built (Peanuts Native, Witcher 3 Ghost Edition, PES 2018, PC and Xbox 360 recompilations), and what would be ours: [peanuts-docs/development/PORT-STUDY.md](../development/PORT-STUDY.md).
+Axiso 2.0 (unified platform): architecture map, existing features, gaps and plan: [peanuts-docs/development/AXISO-2.0.md](../development/AXISO-2.0.md).
 Also not changed: the in-app update check (it does nothing, because the package is no longer `dev.nxnative.android.peanuts`),
 and the online/site features (off by default upstream).
 
