@@ -1,0 +1,23 @@
+name: Axiso one-time patch 2
+on:
+  push:
+    paths:
+      - .github/workflows/axiso-fix2.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - name: Apply the two JVM test edits
+        run: |
+          python3 .axiso-patch2.py
+          if git diff --quiet; then echo "nothing to do"; exit 0; fi
+          git config user.name Axiso
+          git config user.email axiso@localhost
+          git add app/src/jvmtest/java/dev/peanuts/build/BuiltWithJvmTest.java app/src/jvmtest/java/dev/peanuts/build/ModKitsJvmTest.java
+          git commit -m "JVM tests: restore the fast-and-unknown check; mod kit message uses Axiso"
+          git push origin HEAD:main
