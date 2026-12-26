@@ -47,8 +47,8 @@ public final class FrontendEntryJvmTest {
         String text = FrontendEntry.text(app, "0100f43008c44000");
         eq("Axiso dev.nxnative.android.peanuts\n0100F43008C44000\n", text, "two lines");
         eq(za, FrontendEntry.titleIdOfText(text, app), "the app's own text");
-        eq(null, FrontendEntry.titleIdOfText(text, test), "another Axiso app's text is not this app's: a sync leaves it");
-        eq(za, FrontendEntry.titleIdOfText(text, null), "any Axiso app's text starts its game (the launch checks Home's list)");
+        eq(null, FrontendEntry.titleIdOfText(text, test), "another Peanuts app's text is not this app's: a sync leaves it");
+        eq(za, FrontendEntry.titleIdOfText(text, null), "any Peanuts app's text starts its game (the launch checks Home's list)");
         eq(za, FrontendEntry.titleIdOfText(text.replace("\n", "\r\n"), app), "Windows line ends");
         eq(za, FrontendEntry.titleIdOfText("Axiso " + app + "\n" + za, app), "no last line end");
         eq(null, FrontendEntry.titleIdOfText("Axiso " + app + "\n", app), "no title ID");
