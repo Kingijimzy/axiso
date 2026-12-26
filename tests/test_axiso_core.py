@@ -1,8 +1,8 @@
 """Axiso 2.0 core (dev.peanuts.axiso): unified game identity, execution adapters, device advice, compatibility book,
 Port Doctor and Save Guardian.
 
-The pure half runs on the JVM (app/src/jvmtest/java/dev/peanuts/axiso/AxisoCoreJvmTest.java and EngineRouterJvmTest.java),
-skipped without a JDK, as test_build_queue.py does. The source checks keep the package free of Android classes, game IDs and JSON.
+The pure half runs on the JVM (app/src/jvmtest/java/dev/peanuts/axiso/AxisoCoreJvmTest.java), skipped without a JDK, as
+test_build_queue.py does. The source checks keep the package free of Android classes, game IDs and JSON.
 """
 import re
 import shutil
@@ -15,6 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO / 'app/src/main/java/dev/peanuts/axiso'
 TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/AxisoCoreJvmTest.java'
 ROUTER_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/EngineRouterJvmTest.java'
+PERF_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PerfLabJvmTest.java'
 
 
 def read(p):
@@ -28,9 +29,9 @@ class AxisoCoreJvm(unittest.TestCase):
         self.assertTrue(srcs, 'no Axiso core sources')
         with tempfile.TemporaryDirectory() as d:
             c = subprocess.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d]
-                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST)], capture_output=True, text=True)
+                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            for main in ('dev.peanuts.axiso.AxisoCoreJvmTest', 'dev.peanuts.axiso.EngineRouterJvmTest'):
+            for main in ('dev.peanuts.axiso.AxisoCoreJvmTest', 'dev.peanuts.axiso.EngineRouterJvmTest', 'dev.peanuts.axiso.PerfLabJvmTest'):
                 r = subprocess.run(['java', '-cp', d, main], capture_output=True, text=True, timeout=300)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(r.stdout.strip(), 'ok', main + ': ' + r.stdout + r.stderr)
