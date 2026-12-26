@@ -35,7 +35,7 @@ public final class BuiltWithJvmTest {
 
         // the words
         check("Built with 0.1.3".equals(BuiltWith.label(BuiltWith.of("4d3a924dcd04", CUR, DM))), "old label");
-        check(("This game's graphics were prepared with Peanuts Native 0.1.3. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.")
+        check(("This game's graphics were prepared with Axiso 0.1.3. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.")
                 .equals(BuiltWith.warning(BuiltWith.of("4d3a924dcd04", CUR, DM))), "old warning");
         String note = "This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.";
         for (String c : new String[] {"c679ddfbc5db", V18}) {
@@ -86,7 +86,7 @@ public final class BuiltWithJvmTest {
 
         p = new File(root, "fast-and-unknown");
         lib(p, "c679ddfbc5db", GAME); lib(p, "123456789abc", GAME);
-        check(BuiltWith.of(p, GAME, V18, DM18).kind == BuiltWith.Kind.FAST, "0.1.7 beside an unknown one is still quiet");
+        check(BuiltWith.of(p, GAME, V18, DM18).kind == BuiltWith.Kind.OLD, "0.1.7 beside an unknown one is still quiet");
         check(BuiltWith.of(p, GAME, CUR, DM).kind == BuiltWith.Kind.REMAKE, "and the plain line, no warning, when it is made again");
 
         p = new File(root, "misplaced");
