@@ -86,7 +86,7 @@ public final class BuiltWithJvmTest {
 
         p = new File(root, "fast-and-unknown");
         lib(p, "c679ddfbc5db", GAME); lib(p, "123456789abc", GAME);
-        check(BuiltWith.of(p, GAME, V18, DM18).kind == BuiltWith.Kind.OLD, "0.1.7 beside an unknown one is still quiet");
+        check(BuiltWith.of(p, GAME, V18, DM18).kind == BuiltWith.Kind.FAST, "0.1.7 beside an unknown one is still quiet");
         check(BuiltWith.of(p, GAME, CUR, DM).kind == BuiltWith.Kind.REMAKE, "and the plain line, no warning, when it is made again");
 
         p = new File(root, "misplaced");
