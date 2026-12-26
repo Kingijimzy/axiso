@@ -317,7 +317,7 @@ public final class MainActivity extends Activity {
                 + "No. This build has no update check. Get a new APK from the GitHub repository's Actions runs.\n\n"
                 + "Is this legal?\n"
                 + "Use only games you dumped from your own console. Axiso contains no games, keys or firmware. Its source is GPL-3.0: share the repository with any APK you give away.";
-        new AlertDialog.Builder(this).setTitle("Questions and answers").setMessage(text)
+        new dev.peanuts.ui.Sheet(this).setTitle("Questions and answers").setMessage(text)
                 .setPositiveButton("Close", null).show();
     }
 
@@ -537,6 +537,7 @@ public final class MainActivity extends Activity {
         TextView t = Ui.small(this, "Games in this app:" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " Built without LSFG.") + (BuildConfig.NX_ZEROFG ? "" : " Built without ZeroFG."));   // basedOn above
         t.setTextIsSelectable(true);
         Ui.add(about, t, 10);
+        Ui.add(about, Ui.small(this, AxisoEngine.summary()), 10);   // the engines of this build and their state (Axiso 2.0, AxisoEngine)
         refreshSettings();
         dev.peanuts.ui.SettingsPage.lay(this, content);   // these rows in ten sections, one shown: a sidebar of them on a wide window, a drawer on a phone (dev.peanuts.ui.SettingsPage)
     }
@@ -1755,6 +1756,8 @@ public final class MainActivity extends Activity {
 
     /** switched: the start of oe::ExecuteProgram's next program (ProgramSwitchActivity.take), with its launch parameter, its user and the display of the program before */
     private void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched) {
+        dev.peanuts.axiso.EngineRouter.Route route = AxisoEngine.route(g, true);   // every start goes through the engine registry (Axiso 2.0, EngineRouter)
+        if (!route.canRun()) { error(route.text()); return; }
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
         if (getIntent().getBooleanExtra("no_pause", false) || switched != null && switched.noPause) intent.putExtra("no_pause", true);
