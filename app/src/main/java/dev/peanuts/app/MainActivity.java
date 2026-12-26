@@ -1757,7 +1757,7 @@ public final class MainActivity extends Activity {
     /** switched: the start of oe::ExecuteProgram's next program (ProgramSwitchActivity.take), with its launch parameter, its user and the display of the program before */
     private void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched) {
         dev.peanuts.axiso.EngineRouter.Route route = AxisoEngine.route(g, true);   // every start goes through the engine registry (Axiso 2.0, EngineRouter)
-        if (!route.canRun()) { error(route.text()); return; }
+        if (!route.canRun()) { doctor(route, g); return; }
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
         if (getIntent().getBooleanExtra("no_pause", false) || switched != null && switched.noPause) intent.putExtra("no_pause", true);
@@ -1917,6 +1917,13 @@ public final class MainActivity extends Activity {
     }
 
     void error(String msg) { new dev.peanuts.ui.Sheet(this).setMessage(msg).setPositiveButton("OK", null).show(); }
+
+    /** The Game Doctor report for a start that the engine route refused: the engine reason and the device notes (Axiso 2.0, GameDoctor) */
+    private void doctor(dev.peanuts.axiso.EngineRouter.Route route, Game g) {
+        dev.peanuts.axiso.DeviceCapability cap = DeviceReader.read(this, g.titleId);
+        dev.peanuts.axiso.GameDoctor.Report r = dev.peanuts.axiso.GameDoctor.check(route, dev.peanuts.axiso.DeviceAdvisor.recommend(cap), null, null, null);
+        Ui.explain(this, "Game Doctor", "This game cannot start in this build. Here is the report.", r.text()).setPositiveButton("OK", null).show();
+    }
 
     private static String padPanelLabel(int v) {
         return PadPanel.OPEN_NAMES[v] + ". By touch: swipe in from the left edge, or the right edge for the quick menu, or Back";   // the in-game menus (InGamePanel)
