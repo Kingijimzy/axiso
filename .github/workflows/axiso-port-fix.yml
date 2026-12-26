@@ -1,0 +1,23 @@
+name: Axiso one-time port fix
+on:
+  push:
+    paths:
+      - .github/workflows/axiso-port-fix.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - name: Apply the MainActivity, test, doc and status log edits
+        run: |
+          python3 .axiso-port-fix.py
+          if git diff --quiet; then echo "nothing to do"; exit 0; fi
+          git config user.name Axiso
+          git config user.email axiso@localhost
+          git add app/src/main/java/dev/peanuts/app/MainActivity.java tests/test_axiso_core.py peanuts-docs/development/AXISO-2.0.md peanuts-docs/project/status-log.md
+          git commit -m "Axiso 2.0: Game Doctor report on a refused start; docs for the port importer and phone readers"
+          git push origin HEAD:main
