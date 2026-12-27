@@ -1,0 +1,219 @@
+diff --git a/app/src/main/java/dev/peanuts/app/PortUi.java b/app/src/main/java/dev/peanuts/app/PortUi.java
+index 8d9508f..ea9cb21 100644
+--- a/app/src/main/java/dev/peanuts/app/PortUi.java
++++ b/app/src/main/java/dev/peanuts/app/PortUi.java
+@@ -29,11 +29,14 @@ import java.util.List;
+ import java.util.Locale;
+ 
+ import dev.peanuts.axiso.Finding;
++import dev.peanuts.axiso.GameIdentity;
++import dev.peanuts.axiso.LibraryIdentities;
+ import dev.peanuts.axiso.PortDoctor;
+ import dev.peanuts.axiso.PortFacts;
+ import dev.peanuts.axiso.PortInstaller;
+ import dev.peanuts.axiso.PortProbe;
+ import dev.peanuts.axiso.PortRegistry;
++import dev.peanuts.axiso.PortWorkshop;
+ import dev.peanuts.ui.Sheet;
+ 
+ /**
+@@ -42,9 +45,11 @@ import dev.peanuts.ui.Sheet;
+  * PackageManager (PortReader), copied into the managed folder ports/&lt;package&gt;/ by PortInstaller and checked by
+  * PortDoctor; the findings are the Port Doctor screen. A port is started through its own launcher screen once Android
+  * has it installed; the managed APKs can be handed to Android's installer here. The player's picked files are only read.
++ * Port Workshop (Axiso 2.0): a backup package of a managed port is made into a zip and shared, and a backup package from
++ * another phone is checked against its recipe before it replaces the managed copy (PortWorkshop).
+  */
+ final class PortUi {
+-    static final int PICK_BASE = 43, PICK_SPLITS = 44, PICK_OBB = 45;
++    static final int PICK_BASE = 43, PICK_SPLITS = 44, PICK_OBB = 45, PICK_ZIP = 46;
+     private static final String INSTALL_ACTION = ".AXISO_PORT_INSTALL";
+ 
+     private static File base, tempRoot;
+@@ -66,16 +71,18 @@ final class PortUi {
+             a.error("The port list cannot be read: " + e.getMessage());
+             return;
+         }
+-        String[] labels = new String[list.size() + 1];
++        String[] labels = new String[list.size() + 2];
+         for (int i = 0; i < list.size(); i++) {
+             PortRegistry.Entry e = list.get(i);
+             labels[i] = e.packageName + (e.versionName.isEmpty() ? "" : " " + e.versionName) + " · " + (e.ok ? "checks passed" : "needs fixes");
+         }
+         labels[list.size()] = "Import a port…";
++        labels[list.size() + 1] = "Restore a backup package…";
+         final List<PortRegistry.Entry> entries = list;
+         new Sheet(a).setTitle("Android ports")
+                 .setItems(labels, (d, w) -> {
+                     if (w == entries.size()) importPick(a);
++                    else if (w == entries.size() + 1) workshopPick(a);
+                     else detail(a, entries.get(w).packageName);
+                 })
+                 .setNegativeButton("Close", null).show();
+@@ -111,8 +118,18 @@ final class PortUi {
+         a.startActivityForResult(i, request);
+     }
+ 
+-    /** MainActivity.onActivityResult: the picked base APK, split APKs or OBB files */
++    /** MainActivity.onActivityResult: the picked base APK, split APKs, OBB files or a backup package */
+     static boolean documentResult(MainActivity a, int request, Intent data) {
++        if (request == PICK_ZIP) {
++            if (data == null || data.getData() == null) return true;
++            try {
++                File f = withExt(copy(a, data.getData(), "backup.zip"), ".zip");
++                workshopRestore(a, f);
++            } catch (IOException | RuntimeException e) {
++                a.error("Could not read the picked file: " + msg(e));
++            }
++            return true;
++        }
+         if (request != PICK_BASE && request != PICK_SPLITS && request != PICK_OBB) return false;
+         front = a;
+         if (tempRoot == null) tempRoot = new File(a.getCacheDir(), "axiso-port-import-" + System.nanoTime());
+@@ -266,6 +283,11 @@ final class PortUi {
+             } catch (IOException | RuntimeException e) {
+                 err = msg(e);
+             }
++            if (err == null) {
++                try {   // the library's identity row; a failure here never undoes the import
++                    LibraryIdentities.put(root, GameIdentity.androidPort(fInfo.packageName, fInfo.packageName, facts == null ? "" : facts.versionName), System.currentTimeMillis());
++                } catch (IOException | RuntimeException ignored) { /* filled in again on the next Home resume */ }
++            }
+             final String fe = err;
+             final PortFacts ff = facts;
+             final List<Finding> fl = found;
+@@ -308,15 +330,125 @@ final class PortUi {
+     }
+ 
+     private static void detail(MainActivity a, String pkg) {
+-        String[] actions = {"Start port", "Install port APK", "Check again (Port Doctor)", "Forget from list (files stay)"};
++        String[] actions = {"Start port", "Install port APK", "Check again (Port Doctor)", "Make a backup package…", "Forget from list (files stay)"};
+         new Sheet(a).setTitle(pkg).setItems(actions, (d, w) -> {
+             if (w == 0) launch(a, pkg);
+             else if (w == 1) installApk(a, pkg);
+             else if (w == 2) recheck(a, pkg);
++            else if (w == 3) backup(a, pkg);
+             else forget(a, pkg);
+         }).setNegativeButton("Close", null).show();
+     }
+ 
++    /** Port Workshop: pick a backup package to check and restore into the app's ports folder */
++    private static void workshopPick(MainActivity a) {
++        front = a;
++        Ui.explain(a, "Restore a backup package",
++                        "Pick a backup package (.zip) that Axiso made for a port. Axiso checks every file against the package's recipe "
++                                + "(size and SHA-256) before it replaces the app's copy of that port.",
++                        "A backup package holds the port's APK and OBB files. Use only packages you made or may use.")
++                .setPositiveButton("Pick backup package", (d, w) -> {
++                    tempRoot = new File(a.getCacheDir(), "axiso-port-import-" + System.nanoTime());
++                    pick(a, PICK_ZIP, false, "Pick the port's backup package");
++                })
++                .setNegativeButton("Cancel", null).show();
++    }
++
++    /** Port Workshop: writes a backup package of the managed copy into the share folder and opens the share sheet */
++    private static void backup(MainActivity a, final String pkg) {
++        final File root = AppStorage.root(a);
++        final File dir = PortInstaller.portDir(root, pkg);
++        final PortRegistry.Entry e;
++        try {
++            e = PortRegistry.get(root, pkg);
++        } catch (IOException ex) {
++            a.error("The port list cannot be read: " + msg(ex));
++            return;
++        }
++        if (dir == null || !dir.isDirectory()) { a.error("The app has no copy of " + pkg + ". Import the port again."); return; }
++        final String label = e != null && !e.label.isEmpty() ? e.label : pkg;
++        final String version = e != null ? e.versionName : "";
++        final int code = e != null ? e.versionCode : 0;
++        final AlertDialog wait = new Sheet(a).setMessage("Making the backup package of " + pkg + "…").setCancelable(false).show();
++        new Thread(() -> {
++            String err = null;
++            File zip = null;
++            PortWorkshop.Recipe recipe = null;
++            try {
++                recipe = PortWorkshop.scan(dir, pkg, label, version, code, System.currentTimeMillis());
++                File share = AxisoShare.dir(a);
++                if (!share.isDirectory() && !share.mkdirs()) throw new IOException("cannot make " + share);
++                zip = new File(share, AxisoShare.name("axiso-port-", pkg, ".zip"));
++                PortWorkshop.pack(dir, recipe, zip);
++            } catch (IOException | RuntimeException ex) {
++                err = msg(ex);
++            }
++            final String fe = err;
++            final File fz = zip;
++            final PortWorkshop.Recipe fr = recipe;
++            a.runOnUiThread(() -> {
++                wait.dismiss();
++                if (a.isFinishing()) return;
++                if (fe != null) {
++                    Ui.explain(a, "Backup package not made", "No backup package was written. The app's copy of the port is unchanged.",
++                            fe + "\nManaged copy: " + dir).setPositiveButton("OK", null).show();
++                } else {
++                    dev.peanuts.ui.Toasts.makeText(a, "Backup package made: " + PortWorkshop.describe(fr), Toast.LENGTH_LONG).show();
++                    AxisoShare.send(a, fz, "application/zip", "Axiso port backup: " + pkg, "Share the backup package");
++                }
++            });
++        }, "axiso-port-backup").start();
++    }
++
++    /** Port Workshop: checks a backup package and makes it the managed copy, then runs Port Doctor on it */
++    private static void workshopRestore(MainActivity a, final File zip) {
++        final File root = AppStorage.root(a);
++        final int freeMb = freeMb(a);
++        final AlertDialog wait = new Sheet(a).setMessage("Checking the backup package…").setCancelable(false).show();
++        new Thread(() -> {
++            String err = null;
++            PortFacts facts = null;
++            List<Finding> found = null;
++            String pkg = null;
++            String label = "";
++            try {
++                PortWorkshop.Recipe r = PortWorkshop.restore(root, zip);
++                pkg = r.packageName;
++                label = r.label;
++                PortProbe.Info ri = new PortProbe.Info();
++                ri.packageName = r.packageName;
++                ri.versionName = r.versionName;
++                ri.versionCode = r.versionCode;
++                facts = PortInstaller.scan(root, pkg, ri, Build.VERSION.SDK_INT, freeMb);
++                found = PortDoctor.diagnose(facts);
++                PortRegistry.add(root, new PortRegistry.Entry(pkg, label.isEmpty() ? pkg : label, r.versionName, r.versionCode,
++                        System.currentTimeMillis(), PortDoctor.ok(found), facts.apkBytes, facts.obbBytes));
++            } catch (IOException | RuntimeException e) {
++                err = msg(e);
++            }
++            final String fe = err;
++            final String fp = pkg;
++            if (fe == null && fp != null) {
++                try {
++                    LibraryIdentities.put(root, GameIdentity.androidPort(fp, label.isEmpty() ? fp : label, facts == null ? "" : facts.versionName), System.currentTimeMillis());
++                } catch (IOException | RuntimeException ignored) { /* filled in again on the next Home resume */ }
++            }
++            final PortFacts ff = facts;
++            final List<Finding> fl = found;
++            a.runOnUiThread(() -> {
++                wait.dismiss();
++                if (a.isFinishing()) return;
++                if (fe != null) {
++                    Ui.explain(a, "Backup package not restored",
++                            "Every file is checked against the package's recipe before it is used, so nothing was changed. An earlier copy of the port stays as it was.",
++                            fe).setPositiveButton("OK", null).show();
++                } else {
++                    report(a, fp, ff, fl);
++                }
++            });
++        }, "axiso-port-restore").start();
++    }
++
+     /** Starts the port through its own launcher screen; Android needs the port package installed for that */
+     private static void launch(MainActivity a, String pkg) {
+         PortRegistry.Entry e;
+@@ -389,6 +521,7 @@ final class PortUi {
+                 "Forget", () -> {
+                     try {
+                         PortRegistry.remove(AppStorage.root(a), pkg);
++                        LibraryIdentities.remove(AppStorage.root(a), GameIdentity.androidPort(pkg, "", "").key());
+                         dev.peanuts.ui.Toasts.makeText(a, pkg + " removed from the list. Its files stay.", Toast.LENGTH_LONG).show();
+                     } catch (IOException e) {
+                         a.error("The port list cannot be written: " + msg(e));
