@@ -1,0 +1,36 @@
+diff --git a/app/src/main/java/dev/peanuts/axiso/ExecutionAdapters.java b/app/src/main/java/dev/peanuts/axiso/ExecutionAdapters.java
+index 94e3a65..8b4b90a 100644
+--- a/app/src/main/java/dev/peanuts/axiso/ExecutionAdapters.java
++++ b/app/src/main/java/dev/peanuts/axiso/ExecutionAdapters.java
+@@ -34,3 +34,3 @@ public final class ExecutionAdapters {
+                 new Fixed(Platform.ANDROID_PORT, ExecutionAdapter.State.NOT_BUILT,
+-                        "The Android port importer is not in this build yet.",
++                        "The Android port importer is in this build, but no port start has passed a phone test yet.",
+                         Arrays.asList("A port APK", "Its game data")),
+diff --git a/app/src/main/java/dev/peanuts/ui/SettingsSections.java b/app/src/main/java/dev/peanuts/ui/SettingsSections.java
+index 061b4da..af7dc52 100644
+--- a/app/src/main/java/dev/peanuts/ui/SettingsSections.java
++++ b/app/src/main/java/dev/peanuts/ui/SettingsSections.java
+@@ -97,3 +97,4 @@ public final class SettingsSections {
+             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
+-                    new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test")),
++                    new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test"), r("Android ports", "download"),
++                            r("Compatibility Center", "list"), r("Performance Center", "gauge")),
+                     new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Send log", "share"))),
+diff --git a/tests/test_axiso_core.py b/tests/test_axiso_core.py
+index 687efd9..51f38a0 100644
+--- a/tests/test_axiso_core.py
++++ b/tests/test_axiso_core.py
+@@ -19,2 +19,3 @@ PERF_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PerfLabJvmTest.java'
+ PORT_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PortProbeJvmTest.java'
++AXISO2_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/Axiso2JvmTest.java'
+ 
+@@ -32,6 +33,6 @@ class AxisoCoreJvm(unittest.TestCase):
+             c = subprocess.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d]
+-                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST), str(PORT_TEST)], capture_output=True, text=True)
++                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST), str(PORT_TEST), str(AXISO2_TEST)], capture_output=True, text=True)
+             self.assertEqual(c.returncode, 0, c.stderr)
+             for main in ('dev.peanuts.axiso.AxisoCoreJvmTest', 'dev.peanuts.axiso.EngineRouterJvmTest', 'dev.peanuts.axiso.PerfLabJvmTest',
+-                         'dev.peanuts.axiso.PortProbeJvmTest'):
++                         'dev.peanuts.axiso.PortProbeJvmTest', 'dev.peanuts.axiso.Axiso2JvmTest'):
+                 r = subprocess.run(['java', '-cp', d, main], capture_output=True, text=True, timeout=300)
