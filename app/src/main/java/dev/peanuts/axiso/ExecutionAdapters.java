@@ -32,7 +32,7 @@ public final class ExecutionAdapters {
                         "The Switch 1 native engine is in this build. Add your own game dump, keys and firmware, then Build.",
                         Arrays.asList("Your own game dump", "prod.keys", "Firmware dump")),
                 new Fixed(Platform.ANDROID_PORT, ExecutionAdapter.State.NOT_BUILT,
-                        "The Android port importer is not in this build yet.",
+                        "The Android port importer is in this build, but no port start has passed a phone test yet.",
                         Arrays.asList("A port APK", "Its game data")),
                 new Fixed(Platform.PC_COMPAT, ExecutionAdapter.State.UNAVAILABLE,
                         "Axiso bundles no PC compatibility runtime. Winlator is a separate app.",

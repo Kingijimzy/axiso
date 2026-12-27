@@ -61,6 +61,7 @@ public final class MainActivity extends Activity {
     private File pendingGame;   // a game folder (or .nup) waiting for its pack folder
     private String pendingId;
     private File pendingPackPick;   // the pack folder the user just picked (remembered in Prefs once it is accepted)
+    private String benchmarkDir;   // a game whose next start is a benchmark (BenchmarkUi.run)
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -493,6 +494,9 @@ public final class MainActivity extends Activity {
         help.addView(new Ui.Setting(this, "📋", "Readiness check", v -> startActivityForResult(new Intent(this, ReadinessActivity.class), ReadinessActivity.REQUEST))
                 .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
         help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
+        help.addView(new Ui.Setting(this, "📥", "Android ports", v -> PortUi.manage(this)).value("Import an Android port and run Port Doctor").chevron(this).view);
+        help.addView(new Ui.Setting(this, "🩺", "Compatibility Center", v -> CompatibilityUi.open(this, "")).value("Measured runs by game and device").chevron(this).view);
+        help.addView(new Ui.Setting(this, "📊", "Performance Center", v -> BenchmarkUi.openCenter(this)).value("Benchmarks and the settings they chose").chevron(this).view);
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // the newest build instead, when a build log changed after the newest run (Share build log)
         if (SiteLink.on()) {   // the peanuts-native.dev link and reports (BuildConfig.NX_SITE_LINK, SiteLink): the default user's link, and Send log for it
             String uid = dev.peanuts.users.UsersPort.defaultUid(this);
@@ -641,6 +645,7 @@ public final class MainActivity extends Activity {
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
         dev.peanuts.ui.LibrarySettings.resume(this);   // back from Android's All files access page: a firmware folder picked before the access is read now (GitHub issue #42)
         ExitWatch.resume(this);
+        BenchmarkUi.onResume(this);   // a benchmark that ended while Home was in the background (Axiso 2.0, Performance Center)
         dev.peanuts.play.PlayMode.renew(this);   // the Nextendo game token renewed in the background, so the next Play reads a fresh one
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
     }
@@ -1009,6 +1014,7 @@ public final class MainActivity extends Activity {
             UserSaves.picker(this, content, g);   // whose save the rows work on, with two or more users (UserSaves, #422)
             LinearLayout saves = Ui.add(content, Ui.listCard(this), 16);
             saves.addView(new Ui.Setting(this, "💾", "Back up saves", v -> SaveUi.backup(this, g)).value(SaveUi.backupLine(this, g)).chevron(this).view);
+            saves.addView(new Ui.Setting(this, "🛡️", "Save checkpoints", v -> SaveManagerUi.open(this, g)).value("Extra checked copies; restore one safely").chevron(this).view);
             saves.addView(new Ui.Setting(this, "♻️", "Restore saves", v -> SaveUi.restoreList(this, g)).value("From a backup; the current save is backed up first").chevron(this).view);
             saves.addView(new Ui.Setting(this, "📥", "Import save", v -> SaveUi.importPick(this, g)).value("A .zip or a save folder").chevron(this).view);
             UserSaves.copyRow(this, saves, g);   // Copy to another user
@@ -1065,6 +1071,9 @@ public final class MainActivity extends Activity {
             again.view.setOnClickListener(v -> SiteReports.ask(this, siteUid, retest, () -> again.view.setVisibility(View.GONE)));
             more.addView(again.view);
         }
+        more.addView(new Ui.Setting(this, "🩺", "Game Doctor", v -> GameDoctorUi.open(this, g)).value("Checks the engine, the device and the saves").chevron(this).view);
+        more.addView(new Ui.Setting(this, "📊", "Run benchmark…", v -> BenchmarkUi.run(this, g)).value("Measures 30 s; the game stops by itself").chevron(this).view);
+        more.addView(new Ui.Setting(this, "🌐", "Compatibility", v -> CompatibilityUi.openForGame(this, g)).value("Measured runs of this game").chevron(this).view);
         more.addView(new Ui.Setting(this, "📨", "Share log…", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, g.titleId, g.name, null, () -> shareLog(g.titleId))).value("This game's newest run or build").chevron(this).view);   // one row asks which (dev.peanuts.ui.BuildLogUi.shareLog; upstream: Share log, shareLog(g.titleId))
         more.addView(new Ui.Setting(this, "🧪", "Report how it runs…", v -> dev.peanuts.ui.KitReport.open(this, g.titleId, g.name)).value("Helps others with your GPU").chevron(this).view);   // a test report for the game's build kit
         String lp = Pack.libraryProblem(new File(g.packDir), g.titleId);
@@ -1237,6 +1246,7 @@ public final class MainActivity extends Activity {
             if (settingsGame != null) gameSettingsAgain();
             return;
         }
+        if (result == RESULT_OK && PortUi.documentResult(this, request, data)) return;   // the port importer's picked files (Axiso 2.0, Android port importer; may be several)
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         if (request == PICK_DRIVER) { GpuDriver.picked(this, data.getData()); return; }
         if (GameCopy.activityResult(this, request, data)) return;
@@ -1719,6 +1729,13 @@ public final class MainActivity extends Activity {
         b.show();
     }
 
+    /** Starts one benchmark of this game through the normal start path (BenchmarkUi, GameActivity) */
+    void benchmark(Game g) {
+        if (SaveUi.busy(g.titleId)) { error("A save backup or restore of " + g.name + " is still working: the benchmark waits for it."); return; }
+        benchmarkDir = g.gameDir;
+        launch(g);
+    }
+
     private void start(Game g) {
         // recommend Turnip before a system-driver launch, or warn before a known bad driver build's, each with a one-launch bypass.
         if (GpuDriver.launchesSystem(this, g.titleId) && Readiness.customDriversFit(Prefs.facts(this, Recommend.SYSTEM))) {   // only where a custom driver can load: a Mali, Xclipse or PowerVR GPU has its system driver alone
@@ -1760,6 +1777,7 @@ public final class MainActivity extends Activity {
         if (!route.canRun()) { doctor(route, g); return; }
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
+        if (g.gameDir.equals(benchmarkDir)) { benchmarkDir = null; intent.putExtra("axiso_benchmark", true).putExtra("axiso_benchmark_secs", dev.peanuts.axiso.Benchmark.DEFAULT_SECONDS); }   // BenchmarkUi.run
         if (getIntent().getBooleanExtra("no_pause", false) || switched != null && switched.noPause) intent.putExtra("no_pause", true);
         if (getIntent().getBooleanExtra("show_when_locked", false) || switched != null && switched.showWhenLocked) intent.putExtra("show_when_locked", true);   // a test run over the lock screen (GameActivity, issue #198)
         if (switched != null) {
@@ -1918,11 +1936,9 @@ public final class MainActivity extends Activity {
 
     void error(String msg) { new dev.peanuts.ui.Sheet(this).setMessage(msg).setPositiveButton("OK", null).show(); }
 
-    /** The Game Doctor report for a start that the engine route refused: the engine reason and the device notes (Axiso 2.0, GameDoctor) */
+    /** The Game Doctor report for a start that the engine route refused (Axiso 2.0, Game Doctor) */
     private void doctor(dev.peanuts.axiso.EngineRouter.Route route, Game g) {
-        dev.peanuts.axiso.DeviceCapability cap = DeviceReader.read(this, g.titleId);
-        dev.peanuts.axiso.GameDoctor.Report r = dev.peanuts.axiso.GameDoctor.check(route, dev.peanuts.axiso.DeviceAdvisor.recommend(cap), null, null, null);
-        Ui.explain(this, "Game Doctor", "This game cannot start in this build. Here is the report.", r.text()).setPositiveButton("OK", null).show();
+        GameDoctorUi.show(this, g, route);
     }
 
     private static String padPanelLabel(int v) {

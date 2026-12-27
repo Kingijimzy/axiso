@@ -1,6 +1,6 @@
 # Axiso 2.0: architecture map and plan
 
-Status: Phase 1 foundation, start routing and port importer core done. Date: 2026-12-26.
+Status: Phase 1 foundation, start routing, port importer, Port Doctor, Game Doctor, benchmark loop, Compatibility Center and Save Manager done. Date: 2026-12-27.
 The mission brief calls the app "Orion Native" and describes a Kotlin app with a graphite look. This repository is
 Axiso, a Java 17 fork of Peanuts Native with the Axiso look (ink-violet, lime and cyan). This page uses Axiso and the real
 files. Read it before you add anything to the app.
@@ -41,7 +41,7 @@ implementations, not placeholders:
 | Local and online play | `local/*` (LAN, no account), `online/*` (Nextendo, optional account) | Local play needs no account |
 | Compatibility information | `games/<title ID>/README.md` "Status" sections, `kits/`, `SiteReports`, Nextendo reports | Human-written per-game notes (169 of 282 profile notes have a Status heading); no per-device structured database |
 | Diagnostics | `ingame/Doctor`, `app/FixFinder`, `app/FixOffer`, `app/BuildCheck`, `app/Errors`, `packer/log_digest.py`, `ui/BuildLogUi`, `ui/BuildsPage` | Log digest, exit verdict, "Try this setting" proposals, build-readiness checks |
-| Game Doctor report (Axiso 2.0) | `dev.peanuts.axiso.GameDoctor` | One ordered report from the engine route, the device advice, Port Doctor findings and the save vault; shown when a start is refused |
+| Game Doctor report (Axiso 2.0) | `dev.peanuts.axiso.GameDoctor`, Android `GameDoctorUi` | One ordered report from the engine route, the device advice, Port Doctor findings and the save vault; shown on the game's Storage tab and when a start is refused |
 | Device picture | `ui/DeviceScreens`, `ui/DeviceStats`, `build/BuildMemory` | Screens, sysfs readings, memory budget |
 
 ## 3. What is missing (the real Axiso 2.0 gaps)
@@ -50,17 +50,17 @@ implementations, not placeholders:
 |---|---|
 | Unified game identity across execution methods | Core added in `dev.peanuts.axiso`, not wired into the library UI yet |
 | Execution adapter registry | Core added (`ExecutionAdapter`, `ExecutionAdapters`) and wired into every game start (`EngineRouter`, `AxisoEngine`); only the Switch engine is `READY` |
-| Android port importer (APK, split APK, OBB, game data, launch) | **Core added** (`PortProbe`, `PortInstaller`, Android `PortReader`): reads package details, tests the zips, finds ABIs, splits, OBB, game data and checksum, and copies the files into `ports/<package>/`. No import screen yet and no port is started; the adapter stays `NOT_BUILT` until a phone test |
+| Android port importer (APK, split APK, OBB, game data, launch) | **Importer screen, Port Doctor report and port start added** (`PortUi`, `PortRegistry`, `PortProbe`, `PortInstaller`, Android `PortReader`): pick the base APK, split APKs and OBB files; copy them into `ports/<package>/`; run Port Doctor; start the port through its own launcher screen, or hand the managed APKs to Android's installer. The adapter stays `NOT_BUILT` until a port start passes a phone test |
 | PC compatibility engine (Winlator or similar) | Not built. Decision: not bundled; Winlator is a separate app. An adapter entry states `UNAVAILABLE` |
 | PC static-recompiler engine | Not built (study: `PC-GAMES.md`) |
-| Port Doctor | **Rules and fact reader added** (`PortFacts`, `Finding`, `PortDoctor`, `PortProbe`, Android `PortReader`); its screen is not built yet |
-| Device capability model and advice | **Core and phone reader added** (`DeviceCapability`, `DeviceAdvisor`, Android `DeviceReader`); shown in the Game Doctor report when a start is refused |
-| Compatibility Network (structured reports, confidence) | Book added (`CompatibilityRecord`, `Confidence`, `CompatibilityBook`) with a TSV file; no screen, no sync, no reports from the app yet |
-| Save Guardian (checkpoints, verify, restore, prune) | Vault added (`SaveGuardian`); not wired into `SaveStore` or the Saves area yet |
-| Adaptive performance engine, automatic benchmark | **Rules added** (`PerfLab`: picks a setting only from measured runs, makes a `CompatibilityRecord`); no benchmark loop runs a game yet, and no screen |
+| Port Doctor | **Rules, fact reader and screen added** (`PortFacts`, `Finding`, `PortDoctor`, `PortProbe`, Android `PortReader`, `PortUi` report); not tried on a phone yet |
+| Device capability model and advice | **Core, phone reader and Game Doctor screen added** (`DeviceCapability`, `DeviceAdvisor`, Android `DeviceReader`, `GameDoctorUi`); shown on the game's Storage tab and when a start is refused |
+| Compatibility Network (structured reports, confidence) | Book and **Compatibility Center screen added** (`CompatibilityRecord`, `Confidence`, `CompatibilityBook`, Android `CompatibilityUi`); benchmark runs add EXPERIMENTAL records; no sync and no community reports yet |
+| Save Guardian (checkpoints, verify, restore, prune) | Vault added and **Save Manager screen in the Saves tab** (Android `SaveManagerUi`): create, check, restore and prune checkpoints. `SaveStore`'s own verified backups stay as they are; no automatic duplicate copy is made on every backup |
+| Adaptive performance engine, automatic benchmark | **Rules and benchmark loop added** (`PerfLab`, `Benchmark`, Android `BenchmarkUi`, `GameActivity` sampling): one benchmark starts the game with its current settings, measures 30 s after a warm-up, stops the game and records the result; no automatic loop over driver/resolution/cap combinations yet |
 | Port Workshop | Not built |
 | Companion framework extensions | Base companion exists; the brief's extra content types are not built |
-| Compatibility Center, Performance Center, Save Manager, Companion Manager screens | Not built |
+| Compatibility Center, Performance Center, Save Manager, Companion Manager screens | Compatibility Center, Performance Center and Save Manager screens added (`CompatibilityUi`, `BenchmarkUi`, `SaveManagerUi`); Companion Manager not built |
 
 ## 4. What this change adds
 
@@ -83,49 +83,57 @@ A new pure-Java package `app/src/main/java/dev/peanuts/axiso/` (no Android impor
 | `GameDoctor` (added 2026-12-26) | One ordered report per game from the engine route, the device advice, Port Doctor findings and the newest save checkpoint; reads only |
 | `PortProbe`, `PortInstaller` (added 2026-12-26) | Android port facts from the files (zip test, ABIs in `lib/<abi>/*.so`, splits, OBB, game data, SHA-256 when a checksum is expected) and the managed copy into `ports/<package>/` (staging, replaced only by a complete copy) |
 | `app/DeviceReader`, `app/PortReader` (Android, added 2026-12-26) | Fill `DeviceCapability` from Build, ActivityManager, StatFs, GpuGl, Prefs facts and thermal zones; read package details of a port APK from PackageManager |
+| `PortRegistry` (added 2026-12-27) | The imported-port list (`ports/ports.tsv`): one row per package, replace on add, remove a row without deleting files |
+| `Benchmark` (added 2026-12-27) | Summary of measured one-second windows (average FPS, median, p99 of the windows), one pending result from the game process to the launcher, and a run list per game; an automatic run does not test input, so its record stays EXPERIMENTAL |
+| `app/PortUi` (Android, added 2026-12-27) | Import flow (base APK, split APKs, OBB), Port Doctor report, port list, start through the port's launcher screen, install the managed APKs with PackageInstaller |
+| `app/GameDoctorUi`, `app/SaveManagerUi`, `app/CompatibilityUi`, `app/BenchmarkUi` (Android, added 2026-12-27) | Game Doctor screen; Save Manager over `SaveGuardian` in the Saves tab; Compatibility Center over `CompatibilityBook`; Performance Center and the benchmark start/result flow |
 
 Tests: `app/src/jvmtest/java/dev/peanuts/axiso/AxisoCoreJvmTest.java`, `EngineRouterJvmTest.java`, `PerfLabJvmTest.java`,
-`PortProbeJvmTest.java` and `tests/test_axiso_core.py`.
-Checked on 2026-12-26 with JDK 17: `javac -Xlint:all,-serial -Werror` clean; all four JVM tests printed `ok`; all five Python
-tests passed. The APK build runs in GitHub Actions; this package has no Android dependency.
+`PortProbeJvmTest.java`, `Axiso2JvmTest.java` and `tests/test_axiso_core.py`.
+Checked on 2026-12-27 with JDK 17: `javac -Xlint:all,-serial -Werror` clean; all five JVM tests printed `ok`; `test_axiso_core.py`,
+`test_dialogs.py`, `test_user_saves.py`, `test_settings_sections.py` and `test_icons.py` passed. The APK build runs in GitHub Actions;
+this package has no Android dependency.
 
 What is wired now: `MainActivity.startWithDriver` asks `AxisoEngine.route(g, true)` before it makes the `GameActivity`
 intent, so every start of a game goes through the engine registry. A Switch 1 game whose profile is in this build and
 whose pack and shaders are present gets `RUN` and starts with the existing native engine, as before; any other answer
 opens the Game Doctor report (the reason, the next step and the device notes from `GameDoctor`, `DeviceAdvisor`
 and `DeviceReader`), and the start stops. Settings › About shows the engine line from the registry.
+
+The Axiso 2.0 screens now wired: Settings › Help has **Android ports** (import, Port Doctor, start or install the port),
+**Compatibility Center** and **Performance Center**; a game's Saves tab has **Save checkpoints** (Save Manager); a game's
+Storage tab has **Game Doctor**, **Run benchmark…** and **Compatibility**. A benchmark starts the game with
+`axiso_benchmark` extras; `GameActivity` samples `Native.fps` once a second for 30 s after 5 s of warm-up, writes one
+pending result into `files/axiso/` and stops the game; `MainActivity.onResume` takes it, adds a row to the run list and an
+EXPERIMENTAL record to `CompatibilityBook`, and shows the numbers with `PerfLab.advice`. Save Manager keeps its own
+checkpoint vault in app storage (`save-guardian/`); `SaveStore`'s verified backups and journal are unchanged.
 The FAQ dialog also uses `Sheet` now (the app's one dialog component).
 
-What this change does **not** do: no Android port is imported through a screen or launched; no PC game runs; no benchmark runs. The
-other three engines stay `NOT_BUILT` or `UNAVAILABLE`, and the tests keep them so. This is the foundation plus the
-start routing, not a finished platform. Running a new class of game (an Android port, a PC port, or an in-progress
-Switch profile that fails on a phone) needs the engine code and a device test for that game.
+What this change does **not** do: no phone test of a port import, port install or port start has run, so the `ANDROID_PORT`
+engine still says `NOT_BUILT`; the benchmark runs one setting set at a time (no automatic loop over drivers, resolutions
+and caps); a benchmark does not test the controls, so its records are EXPERIMENTAL; no PC engine exists; no community
+reports or sync exist for the Compatibility Center; the 84 extra Switch profiles are not brought up per game. Running a new
+class of game (an Android port, a PC port, or an in-progress Switch profile that fails on a phone) still needs a device
+test for that game.
 
 ## 5. Plan, in order
 
-Phase 1 (foundation): identity, adapters, device model, file formats, tests. **Core, start routing and `DeviceReader` done; library identity and UI next.**
+Phase 1 (foundation): identity, adapters, device model, file formats, tests. **Core, start routing and `DeviceReader` done; library identity not built yet.**
 - `DeviceReader` fills `DeviceCapability` from `Build`, `ActivityManager`, `StatFs`, `GpuGl`, the kept Vulkan facts and the thermal zones.
 - The library stores each game as a `GameIdentity`; a Switch title keeps its title ID; an Android port uses its package name. (Not built yet.)
 
 Phase 2 (game management):
-- Android port importer: **facts and managed copy done** (`PortReader` with `getPackageArchiveInfo`, `PortProbe`, `PortInstaller`);
-  **not built**: the import screen, launching through the port's own launcher intent, and the phone test that would let
-  the `ANDROID_PORT` adapter leave `NOT_BUILT`.
-- Wire `SaveGuardian` into `SaveStore`: one checkpoint before a restore and before a game update/copy. **Not built**;
-  `SaveStore` already makes a verified `<stamp>-before-restore` backup and keeps its journal, so this needs a decision on
-  whether the vault replaces that or adds to it.
-- A Port Doctor screen under a game page area and the import flow. **Not built.** Errors show the `Finding` message and fix.
+- Android port importer: **facts, managed copy, import screen, Port Doctor screen, launcher-intent start and PackageInstaller hand-off done** (`PortReader`, `PortProbe`, `PortInstaller`, `PortRegistry`, `PortUi`); **not built**: the phone test that would let the `ANDROID_PORT` adapter leave `NOT_BUILT`.
+- Save Guardian: **Save Manager screen and the checkpoint vault are wired into the Saves tab** (`SaveManagerUi`). Decision: `SaveStore`'s verified `<stamp>-before-restore` backup and journal stay as the restore/delete safety copy; Save Guardian adds a separate checked vault in app storage, made on demand and before a Save Manager restore. **Not built**: an automatic checkpoint on every game update/copy.
+- Port Doctor screen: **built** inside the Android ports screen (`PortUi`). Errors show the `Finding` message and fix.
 
 Phase 3 (performance):
-- A benchmark that runs one game with a small set of driver / resolution / cap combinations, records the median and p99
-  frame time, and writes a `CompatibilityRecord` (EXPERIMENTAL unless the launch test also passed). Do not call a higher
-  setting better without its measurement. **Selection and record rules done (`PerfLab`); the benchmark loop is not built.**
-- Use the existing `ingame/Doctor`, `FrameStats`, `Power` and `SocTemp` readings; do not add a second HUD.
+- **One benchmark loop is built** (`BenchmarkUi`, `GameActivity` sampling): it runs one game with its current settings, records the average FPS and the median and p99 of the 1-second windows, writes a `CompatibilityRecord` (EXPERIMENTAL, because the run does not test input) and shows `PerfLab.advice` from the measured runs. **Not built**: an automatic loop over a small set of driver / resolution / cap combinations; an input test that would allow a VERIFIED record.
+- Use the existing `ingame/Doctor`, `FrameStats`, `Power` and `SocTemp` readings; do not add a second HUD. **Not done yet**: the benchmark does not yet read temperature or the in-game doctor.
 
 Phase 4 (advanced): PC compatibility adapter (external app, no bundling), companion additions, control profiles export/import.
 
-Phase 5 (ecosystem): Compatibility Center over `CompatibilityBook`; Port Workshop (recipes, backup packages) over the port
-importer; community reports through the existing reporting code, with the confidence rule kept.
+Phase 5 (ecosystem): **Compatibility Center built** over `CompatibilityBook` (`CompatibilityUi`); **not built**: Port Workshop (recipes, backup packages) over the port importer; community reports and sync through the existing reporting code, with the confidence rule kept.
 
 ## 6. Blockers and limits
 
@@ -133,9 +141,9 @@ importer; community reports through the existing reporting code, with the confid
   and tested with a downloaded JDK 17; the APK is compiled only by GitHub Actions.
 - The brief's "Kotlin", "graphite identity", "database", "Winlator integration" do not match this repository. Winlator is
   another app with its own license; Axiso does not bundle it and no adapter claims otherwise.
-- The port importer's facts and managed copy exist, but no screen imports a port and none is launched or tested on a
-  phone yet. The `ANDROID_PORT` and `PC_*` adapters say `NOT_BUILT` or `UNAVAILABLE` on purpose, and a test keeps them
-  saying so until the code behind them runs on a device.
+- The port importer, Port Doctor, port start and PackageInstaller install exist, but none has run on a phone yet. The
+  `ANDROID_PORT` and `PC_*` adapters say `NOT_BUILT` or `UNAVAILABLE` on purpose, and a test keeps them saying so until
+  the code behind them runs on a device.
 - A Switch 1 game runs only when its profile is in the APK and its pack and shaders are in place. The 84 extra profiles
   this fork adds are in-progress bring-ups: some may not start on a phone. That is a per-game bring-up with a device,
   not a router change.

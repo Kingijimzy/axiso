@@ -66,6 +66,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final dev.peanuts.display.RunningDisplayMode runningDisplayMode = new dev.peanuts.display.RunningDisplayMode();   // running-cap platform mitigation
     private Overlay.Block tagBlock, fpsBlock;   // the build tag and the items as pixels for the host's present (fpsTick)
     private String fpsShown;   // the text the top-right view has (Overlay.key): set again only when it changes
+    private boolean benchOn, benchDone;   // an Axiso benchmark run (BenchmarkUi): samples the host's frame rate, writes one result, then stops
+    private int benchSeconds;
+    private long benchStartMs, benchLastMs;
+    private final java.util.List<Float> benchMs = new java.util.ArrayList<>();
     private static Boolean overlayEnv;   // DM_OVERLAY in env.txt: overrides the setting for this run (static: a screen created again keeps it)
     private TouchControls controls;
     private SurfaceView gameSurface;   // its last frame is kept when the game pauses (GameCapture.keepFrame)
@@ -100,6 +104,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         activeInstance = this;
+        benchOn = getIntent().getBooleanExtra("axiso_benchmark", false);   // Axiso 2.0, Performance Center
+        benchSeconds = Math.max(5, getIntent().getIntExtra("axiso_benchmark_secs", dev.peanuts.axiso.Benchmark.DEFAULT_SECONDS));
         dev.peanuts.ui.GameControls.host(controlsHost = peanutsControls());   // the stats page's console mode and frame rate cap pop-ups
         peanutsCtl = dev.peanuts.ctl.GameLink.register(this);   // the same controls for the adb control's game command, from the launcher's process
         fitOrientation();
@@ -498,6 +504,17 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this));
         else runningDisplayMode.clear(this);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
+        if (benchOn && !benchDone && started && resumedNow) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (now - benchStartMs >= dev.peanuts.axiso.Benchmark.WARMUP_SECONDS * 1000L && now - benchLastMs >= 1000L) {
+                float[] b = new float[6];
+                if (Native.fps(b) && b[0] > 0 && b[2] > 0) {
+                    benchMs.add(b[2]);
+                    benchLastMs = now;
+                    if (benchMs.size() >= benchSeconds) finishBenchmark();
+                }
+            }
+        }
         if (started && resumedNow) presentationDeadlineUpdate();   // reuse the active 500 ms tick, after the mode request
         boolean on = overlayOn() && !dev.peanuts.ui.GameScreen.hidesOverlay(this);   // && !GameScreen.hidesOverlay (the second screen's stats page is up)
         CharSequence t = on ? stats.tick() : null, g = on && dev.peanuts.overlay.Hud.tagOn(this) ? tag.getText() : null;   // Hud.tagOn (off by default under the pill)
@@ -510,6 +527,27 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (!k.equals(fpsShown)) { fps.setText(t); fpsShown = k; }   // the same text again would lay the window out again for nothing
         }
         ui.postDelayed(this::fpsTick, 500);
+    }
+
+    /** Axiso benchmark: the measured windows go to files/axiso/ for the launcher, then the game stops (BenchmarkUi) */
+    private void finishBenchmark() {
+        if (benchDone) return;
+        benchDone = true;
+        try {
+            float[] ms = new float[benchMs.size()];
+            for (int i = 0; i < ms.length; i++) ms[i] = benchMs.get(i);
+            dev.peanuts.axiso.Benchmark.Summary s = dev.peanuts.axiso.Benchmark.summarize(ms);
+            if (s != null) {
+                String id = titleId(), name = String.valueOf(getIntent().getStringExtra("name"));
+                dev.peanuts.axiso.GameIdentity game = dev.peanuts.axiso.GameIdentity.switchGame(id, name, "");
+                dev.peanuts.axiso.Benchmark.Result r = dev.peanuts.axiso.Benchmark.result(game, id, name, GpuHere.label(this, id), 100,
+                        Math.max(0, Prefs.fpsCap(this, id)), s, System.currentTimeMillis());
+                dev.peanuts.axiso.Benchmark.writePending(new File(getFilesDir(), "axiso"), r);
+            }
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.w("nxnative", "benchmark: " + e);
+        }
+        ui.post(this::finish);
     }
 
     private String saveHow = "new", saveNote;
@@ -1259,6 +1297,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (sceneNote != null) Native.note(sceneNote);
             input = Native.hasInput();
             started = true;
+            if (benchOn) { benchStartMs = android.os.SystemClock.elapsedRealtime(); benchLastMs = benchStartMs; }
             hostSetup();
             overlay.setText(name + ": starting. Log: " + log);
             ui.postDelayed(this::tail, 500);
