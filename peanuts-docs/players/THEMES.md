@@ -32,7 +32,7 @@ behaviour, size, words or TalkBack labels depends on the theme.
 | `TAB` | The picked tab's mark | `Ui.tabs` |
 | `TOPBAR` | The strip under the status bar that scrolled cards pass under, the game page's bar of its primary button | `Ui.page`, `GamePage` |
 | `FIELD` | Home's Find field | `HomeDock` |
-| `PROGRESS` | Progress bars and Peanuts cracked's bar | `Strip`, `BottomPanel` |
+| `PROGRESS` | Progress bars and Axiso points' bar | `Strip`, `BottomPanel` |
 | `COVER` | A game's cover in every Home view (Grid, Row, Compact, Carousel, Covers), on the game page and on the bottom screen | `PUi.tile`, `tileIcon`; `GamePage` |
 | Focus | The controller's place | `PadFocus`; `FocusGlide` |
 | Motion | The focus scale, a press's way back, rows and pages that enter, the gliding focus | `Motion` |

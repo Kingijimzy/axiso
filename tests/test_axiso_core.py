@@ -18,6 +18,7 @@ ROUTER_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/EngineRouterJvmTest
 PERF_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PerfLabJvmTest.java'
 PORT_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PortProbeJvmTest.java'
 AXISO2_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/Axiso2JvmTest.java'
+AXISO3_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/Axiso3JvmTest.java'
 
 
 def read(p):
@@ -31,10 +32,10 @@ class AxisoCoreJvm(unittest.TestCase):
         self.assertTrue(srcs, 'no Axiso core sources')
         with tempfile.TemporaryDirectory() as d:
             c = subprocess.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d]
-                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST), str(PORT_TEST), str(AXISO2_TEST)], capture_output=True, text=True)
+                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST), str(PORT_TEST), str(AXISO2_TEST), str(AXISO3_TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             for main in ('dev.peanuts.axiso.AxisoCoreJvmTest', 'dev.peanuts.axiso.EngineRouterJvmTest', 'dev.peanuts.axiso.PerfLabJvmTest',
-                         'dev.peanuts.axiso.PortProbeJvmTest', 'dev.peanuts.axiso.Axiso2JvmTest'):
+                         'dev.peanuts.axiso.PortProbeJvmTest', 'dev.peanuts.axiso.Axiso2JvmTest', 'dev.peanuts.axiso.Axiso3JvmTest'):
                 r = subprocess.run(['java', '-cp', d, main], capture_output=True, text=True, timeout=300)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(r.stdout.strip(), 'ok', main + ': ' + r.stdout + r.stderr)

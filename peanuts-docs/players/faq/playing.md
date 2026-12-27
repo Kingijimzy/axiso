@@ -274,9 +274,9 @@ Yes. Settings › App has a row for each, and a tap switches it:
 
 The game's own vibration is **Rumble** ([Controls](#which-controls-can-i-set)).
 
-### What is Peanuts cracked?
+### What are Axiso points?
 
-The count on Settings › **About**. It grows as you use the app:
+The points count on Settings › **About**. It grows as you use the app:
 
 - 25 for building a version of a game you had not built before, and 1 for every 1,000 shaders that build prepared. Building the same version
   again (**Import again**, **Rebuild**) adds nothing.

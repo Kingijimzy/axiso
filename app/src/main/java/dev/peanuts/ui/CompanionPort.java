@@ -22,7 +22,7 @@ import java.util.Map;
  * public, after which this shrinks to plain calls) and the catalog's names (catalog.json) kept in files/catalog-names.json for a day, so the library can name a title
  * the probe gave no name for without the network.
  */
-final class CompanionPort {
+public final class CompanionPort {
     private static final String CATALOG = "dev.peanuts.companion.Catalog", INSTALLER = "dev.peanuts.companion.Installer";
     private static final long NAMES_TTL = 24L * 3600 * 1000;
     private CompanionPort() {}
@@ -131,7 +131,7 @@ final class CompanionPort {
     }
 
     /** Installer.remove(root, package, ctx): ctx (nullable) refuses ("close the game first") while the game is running - see install() */
-    static void remove(File root, String packageName, Context ctx) throws IOException {
+    public static void remove(File root, String packageName, Context ctx) throws IOException {
         try {
             Method m = Class.forName(INSTALLER).getDeclaredMethod("remove", File.class, String.class, Context.class); m.setAccessible(true);
             m.invoke(null, root, packageName, ctx);
@@ -181,7 +181,7 @@ final class CompanionPort {
      * also from CompanionVersions.load()/CompanionSection so a half-done swap self-heals as soon as either screen is opened. ctx (nullable): skips entirely
      * while this app's own game process is running - the lock alone does not stop repair() from touching a package the host currently has open from a
      * parked ".old" (peanuts.c's fallback). A null ctx never skips. */
-    static void repair(File root, String packageName, Context ctx) {
+    public static void repair(File root, String packageName, Context ctx) {
         if (root == null) return;
         try {
             Method m = Class.forName(INSTALLER).getDeclaredMethod("repair", File.class, String.class, Context.class); m.setAccessible(true);

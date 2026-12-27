@@ -209,6 +209,12 @@
             android:authorities="${applicationId}.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <!-- Axiso 2.0 shared files: compatibility report files and Port Workshop backup packages, read-only (dev.peanuts.app.AxisoShareProvider) -->
+        <provider
+            android:name="dev.peanuts.app.AxisoShareProvider"
+            android:authorities="${applicationId}.axisoshare"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <!-- Share build log's bundles, read-only (dev.peanuts.build.BuildLogProvider) -->
         <provider
             android:name="dev.peanuts.build.BuildLogProvider"

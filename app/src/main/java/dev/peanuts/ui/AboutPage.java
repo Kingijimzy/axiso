@@ -131,7 +131,7 @@ final class AboutPage {
         }
     }
 
-    /** Peanuts cracked: the peanut, open, in a round tile; the count under it, kept up to date while it shows */
+    /** Axiso points: the total in a round tile; the count under it, kept up to date while it shows */
     private static View crackedCard(Activity a, boolean wide) {
         LinearLayout card = PUi.card(a);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -148,11 +148,11 @@ final class AboutPage {
         count.setFontFeatureSettings("tnum");
         count.setGravity(Gravity.CENTER);
         PUi.add(card, count, 6, PUi.wrap());
-        TextView label = PUi.text(a, "Peanuts cracked", 15, R.color.pn_text, 700);
+        TextView label = PUi.text(a, "Axiso points", 15, R.color.pn_text, 700);
         label.setGravity(Gravity.CENTER);
         PUi.add(card, label, 0, PUi.wrap());
-        card.setContentDescription(number(Cracked.total(a)) + " peanuts cracked");
-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " peanuts cracked"); };
+        card.setContentDescription(number(Cracked.total(a)) + " Axiso points");
+        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " Axiso points"); };
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }

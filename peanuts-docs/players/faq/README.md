@@ -126,7 +126,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [What is Tester settings?](playing.md#what-is-tester-settings)
 - [What is Developer view?](playing.md#what-is-developer-view)
 - [Can I turn off the vibration and the animations in the app?](playing.md#can-i-turn-off-the-vibration-and-the-animations-in-the-app)
-- [What is Peanuts cracked?](playing.md#what-is-peanuts-cracked)
+- [What are Axiso points?](playing.md#what-are-axiso-points)
 
 ## [Saves and users](saves-and-users.md)
 

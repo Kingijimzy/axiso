@@ -289,7 +289,7 @@ public final class SettingsPage {
     private static final List<Runnable> glances = new ArrayList<>();   // each card's line of what its section is set to, written again when the sections show
 
     /**
-     * An upright phone's overview: About on top as the app's own card (its badge, its name, the peanuts cracked so far), then the everyday sections two by
+     * An upright phone's overview: About on top as the app's own card (its badge, its name, the Axiso points so far), then the everyday sections two by
      * two, each card saying what its section is set to now (Graphics its driver and frame rate cap, App its theme and Home view, Console whether the keys
      * and the firmware are in, Users who plays, with their picture), and Developer, for testers, as a row of its own at the end
      */
@@ -316,7 +316,7 @@ public final class SettingsPage {
         list.addView(r.view);
     }
 
-    /** About as the overview's head: the app's badge (its theme's), its name, and the peanuts cracked so far */
+    /** About as the overview's head: the app's badge (its theme's), its name, and the Axiso points so far */
     private static View appCard(Activity a) {
         SettingsSections.Section s = SettingsSections.section("about");
         LinearLayout c = PUi.row(a);
@@ -334,7 +334,7 @@ public final class SettingsPage {
         c.addView(chevron(a));
         Runnable g = () -> {
             long n = Cracked.total(a);
-            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : SettingsSections.brief(s));
+            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " Axiso point" : " Axiso points") : SettingsSections.brief(s));
             c.setContentDescription(s.label + ", Axiso. " + line.getText());
         };
         g.run();
@@ -1118,7 +1118,7 @@ public final class SettingsPage {
         e.key = s.key;
         e.icon = icon(s);
         e.title = s.label;
-        if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Peanuts cracked, big
+        if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Axiso points, big
         e.place = "Settings";
         e.text = s.line;
         e.rows = new ArrayList<>();

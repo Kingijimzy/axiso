@@ -29,6 +29,8 @@ public final class PerfLab {
         public String driver = "";
         /** Render scale in percent of the panel; 100 = native panel */
         public int resolutionScalePercent = 100;
+        /** The resolution preset the run used, in player words (e.g. "720p" or "Handheld"); empty for a plain percent scale */
+        public String resolutionLabel = "";
         /** Frame rate cap in FPS; 0 = no cap */
         public int frameCapFps;
         public double avgFps;
@@ -51,7 +53,8 @@ public final class PerfLab {
         public String settingsText() {
             String cap = frameCapFps > 0 ? frameCapFps + " fps cap" : "no cap";
             String drv = driver == null || driver.isEmpty() ? "system driver" : driver;
-            return profile.label + ", " + resolutionScalePercent + "%, " + cap + ", " + drv;
+            String res = resolutionLabel == null || resolutionLabel.isEmpty() ? resolutionScalePercent + "%" : resolutionLabel;
+            return profile.label + ", " + res + ", " + cap + ", " + drv;
         }
     }
 

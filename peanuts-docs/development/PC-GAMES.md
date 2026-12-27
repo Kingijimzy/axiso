@@ -48,7 +48,7 @@ A PC game is x86 or x86_64 code in a `.exe`, and it calls Windows DLLs (`kernel3
 | [NocturneRecomp](https://github.com/birabittoh/NocturneRecomp) | Static recompilation with an Android build (Xbox 360 PowerPC to arm64), on the ReXGlue SDK | MIT |
 | [redalert2-recomp](https://github.com/sp00nznet/redalert2-recomp) | `pcrecomp` on a Win32 game (Red Alert 2 + Yuri's Revenge): 48,000+ functions, playable | MIT |
 | [DXVK Native](https://github.com/K0bin/dxvknative) | Direct3D 9/10/11 to Vulkan as a native library, with an Android build | zlib |
-| [Remill](https://github.com/lifting-bits/remill) / [McSema](https://github.com/lifting-bits/mcsema) | x86/x86_64 (and more) to LLVM IR, then LLVM compiles to ARM64; McSema reads PE too. An alternative lifter for later | AGPL-3.0 |
+| [Remill](https://github.com/lifting-bits/remill) / [McSema](https://github.com/lifting-bits/mcsema) | x86/x86_64 (and more) to LLVM IR, then LLVM compiles to ARM64; McSema reads PE too. AGPL-3.0. An alternative lifter for later | AGPL-3.0 |
 
 Sources checked on 2026-12-25.
 

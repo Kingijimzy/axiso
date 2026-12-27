@@ -68,6 +68,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private String fpsShown;   // the text the top-right view has (Overlay.key): set again only when it changes
     private boolean benchOn, benchDone;   // an Axiso benchmark run (BenchmarkUi): samples the host's frame rate, writes one result, then stops
     private int benchSeconds;
+    private int benchCap = -1;   // the step's frame rate cap (-1: the game's current cap, read at the end)
+    private String benchPresetId = "", benchPresetLabel = "";   // the step's Resolution preset, for the result
+    private boolean benchInputAsked, benchInputPassed;   // the input test: one tap on the game screen inside 20 s
+    private TextView benchPrompt;
     private long benchStartMs, benchLastMs;
     private final java.util.List<Float> benchMs = new java.util.ArrayList<>();
     private static Boolean overlayEnv;   // DM_OVERLAY in env.txt: overrides the setting for this run (static: a screen created again keeps it)
@@ -106,6 +110,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         activeInstance = this;
         benchOn = getIntent().getBooleanExtra("axiso_benchmark", false);   // Axiso 2.0, Performance Center
         benchSeconds = Math.max(5, getIntent().getIntExtra("axiso_benchmark_secs", dev.peanuts.axiso.Benchmark.DEFAULT_SECONDS));
+        benchCap = getIntent().getIntExtra("axiso_benchmark_cap", -1);
+        { String bp = getIntent().getStringExtra("axiso_benchmark_preset"), bl = getIntent().getStringExtra("axiso_benchmark_preset_label");
+          benchPresetId = bp == null ? "" : bp; benchPresetLabel = bl == null ? "" : bl; }
         dev.peanuts.ui.GameControls.host(controlsHost = peanutsControls());   // the stats page's console mode and frame rate cap pop-ups
         peanutsCtl = dev.peanuts.ctl.GameLink.register(this);   // the same controls for the adb control's game command, from the launcher's process
         fitOrientation();
@@ -504,14 +511,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this));
         else runningDisplayMode.clear(this);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
-        if (benchOn && !benchDone && started && resumedNow) {
+        if (benchOn && !benchDone && !benchInputAsked && started && resumedNow) {
             long now = android.os.SystemClock.elapsedRealtime();
             if (now - benchStartMs >= dev.peanuts.axiso.Benchmark.WARMUP_SECONDS * 1000L && now - benchLastMs >= 1000L) {
                 float[] b = new float[6];
                 if (Native.fps(b) && b[0] > 0 && b[2] > 0) {
                     benchMs.add(b[2]);
                     benchLastMs = now;
-                    if (benchMs.size() >= benchSeconds) finishBenchmark();
+                    if (benchMs.size() >= benchSeconds) benchMeasured();
                 }
             }
         }
@@ -529,10 +536,41 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         ui.postDelayed(this::fpsTick, 500);
     }
 
-    /** Axiso benchmark: the measured windows go to files/axiso/ for the launcher, then the game stops (BenchmarkUi) */
+    /**
+     * Axiso benchmark: the measured windows are in. Now the input test: a prompt over the game takes one tap, and a tap
+     * sets the launch test as passed (a record from it can be VERIFIED). No tap in 20 s finishes the run without it.
+     */
+    private void benchMeasured() {
+        if (benchDone || benchInputAsked) return;
+        benchInputAsked = true;
+        if (rootView == null || paused || stopped) { finishBenchmark(); return; }
+        float dp = getResources().getDisplayMetrics().density;
+        TextView h = new TextView(this);
+        h.setText("Benchmark input test\n\nTap here once");
+        h.setTextColor(Color.WHITE);
+        h.setTextSize(20);
+        h.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xCC000000);
+        bg.setCornerRadius(16 * dp);
+        h.setBackground(bg);
+        int pad = Math.round(22 * dp);
+        h.setPadding(pad, pad, pad, pad);
+        h.setClickable(true);
+        h.setFocusable(true);
+        h.setContentDescription("Benchmark input test: tap once");
+        h.setOnClickListener(v -> { benchInputPassed = true; finishBenchmark(); });
+        benchPrompt = h;
+        rootView.addView(h, panel != null ? rootView.indexOfChild(panel) : rootView.getChildCount(),
+                new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        ui.postDelayed(() -> { if (!benchDone) finishBenchmark(); }, 20000);
+    }
+
+    /** Axiso benchmark: the measured windows and the input test go to files/axiso/ for the launcher, then the game stops (BenchmarkUi) */
     private void finishBenchmark() {
         if (benchDone) return;
         benchDone = true;
+        if (benchPrompt != null && rootView != null) { rootView.removeView(benchPrompt); benchPrompt = null; }
         try {
             float[] ms = new float[benchMs.size()];
             for (int i = 0; i < ms.length; i++) ms[i] = benchMs.get(i);
@@ -540,8 +578,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (s != null) {
                 String id = titleId(), name = String.valueOf(getIntent().getStringExtra("name"));
                 dev.peanuts.axiso.GameIdentity game = dev.peanuts.axiso.GameIdentity.switchGame(id, name, "");
-                dev.peanuts.axiso.Benchmark.Result r = dev.peanuts.axiso.Benchmark.result(game, id, name, GpuHere.label(this, id), 100,
-                        Math.max(0, Prefs.fpsCap(this, id)), s, System.currentTimeMillis());
+                int cap = benchCap >= 0 ? benchCap : Math.max(0, Prefs.fpsCap(this, id));
+                dev.peanuts.axiso.Benchmark.Result r = dev.peanuts.axiso.Benchmark.result(game, id, name, GpuHere.label(this, id),
+                        benchPresetId, benchPresetLabel, 100, cap, s, System.currentTimeMillis(), benchInputPassed);
                 dev.peanuts.axiso.Benchmark.writePending(new File(getFilesDir(), "axiso"), r);
             }
         } catch (IOException | RuntimeException e) {
