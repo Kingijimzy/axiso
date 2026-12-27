@@ -1,0 +1,31 @@
+name: One-time Axiso 2.0 fix
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.axiso-fix.patch'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply
+        run: |
+          set -e
+          if git apply --reverse --check .axiso-fix.patch 2>/dev/null; then echo "already applied"; exit 0; fi
+          git apply .axiso-fix.patch
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "Axiso"
+          git config user.email "axiso@localhost"
+          if git diff --quiet; then echo "nothing to commit"; exit 0; fi
+          git add app/src/main/java/dev/peanuts/app/PortUi.java app/src/main/java/dev/peanuts/ui/SettingsHelp.java
+          git commit -m "Axiso 2.0: free request codes for the port picker; help text for the new settings rows"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:main

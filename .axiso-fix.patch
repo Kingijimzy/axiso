@@ -1,0 +1,19 @@
+diff --git a/app/src/main/java/dev/peanuts/app/PortUi.java b/app/src/main/java/dev/peanuts/app/PortUi.java
+index 584ce79..8d9508f 100644
+--- a/app/src/main/java/dev/peanuts/app/PortUi.java
++++ b/app/src/main/java/dev/peanuts/app/PortUi.java
+@@ -46,3 +46,3 @@ import dev.peanuts.ui.Sheet;
+ final class PortUi {
+-    static final int PICK_BASE = 40, PICK_SPLITS = 41, PICK_OBB = 42;
++    static final int PICK_BASE = 43, PICK_SPLITS = 44, PICK_OBB = 45;
+     private static final String INSTALL_ACTION = ".AXISO_PORT_INSTALL";
+diff --git a/app/src/main/java/dev/peanuts/ui/SettingsHelp.java b/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
+index 9125b9a..17aa312 100644
+--- a/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
++++ b/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
+@@ -114,2 +114,5 @@ public final class SettingsHelp {
+         put(m, "Graphics self-test", "Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.", null);
++        put(m, "Android ports", "Imports an Android port from its own APK, split APK and OBB files, checks it with Port Doctor, then starts it or hands the APKs to Android's installer.", null);
++        put(m, "Compatibility Center", "Shows the measured runs of your games, best status first, and what each run used.", null);
++        put(m, "Performance Center", "Shows the benchmark runs of a game and the setting chosen from them. Run a benchmark from the game's Storage tab.", null);
+         put(m, "Questions and answers", "Answers to common questions about adding, building and playing games, shown inside the app.", null);
