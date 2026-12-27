@@ -1,3 +1,168 @@
+diff --git a/app/src/main/java/dev/peanuts/axiso/Benchmark.java b/app/src/main/java/dev/peanuts/axiso/Benchmark.java
+index 89795f8..27c770e 100644
+--- a/app/src/main/java/dev/peanuts/axiso/Benchmark.java
++++ b/app/src/main/java/dev/peanuts/axiso/Benchmark.java
+@@ -33,8 +33,10 @@ public final class Benchmark {
+     /** Seconds at the start of the game that are not measured */
+     public static final int WARMUP_SECONDS = 5;
+     private static final String MAGIC = "axiso-benchmark";
+-    private static final int FORMAT = 1;
+-    private static final int FIELDS = 14;
++    private static final int FORMAT = 2;
++    private static final int FIELDS = 16;
++    /** Format 1 rows (before the resolution preset was kept) have this many fields */
++    private static final int FIELDS_V1 = 14;
+ 
+     private Benchmark() {}
+ 
+@@ -89,6 +91,8 @@ public final class Benchmark {
+         public String driver = "";
+         public int scalePercent = 100;
+         public int capFps;
++        /** The resolution preset the run used; empty when the game has none or the run kept a plain percent scale */
++        public String presetId = "", presetLabel = "";
+         public double avgFps, medianMs, p99Ms, tempC;
+         public int samples;
+         public long when;
+@@ -104,6 +108,7 @@ public final class Benchmark {
+             }
+             r.driver = driver == null ? "" : driver;
+             r.resolutionScalePercent = scalePercent;
++            r.resolutionLabel = presetLabel == null ? "" : presetLabel;
+             r.frameCapFps = capFps;
+             r.avgFps = avgFps;
+             r.medianMs = medianMs;
+@@ -116,12 +121,13 @@ public final class Benchmark {
+         String line() {
+             return Tsv.esc(gameKey) + "\t" + Tsv.esc(titleId) + "\t" + Tsv.esc(gameName) + "\t" + Tsv.esc(profile) + "\t"
+                     + Tsv.esc(driver) + "\t" + scalePercent + "\t" + capFps + "\t" + avgFps + "\t" + medianMs + "\t" + p99Ms + "\t"
+-                    + tempC + "\t" + samples + "\t" + when + "\t" + (launchPassed ? "1" : "0");
++                    + tempC + "\t" + samples + "\t" + when + "\t" + (launchPassed ? "1" : "0") + "\t"
++                    + Tsv.esc(presetId) + "\t" + Tsv.esc(presetLabel);
+         }
+ 
+         static Result parse(String line, int n) throws IOException {
+             String[] f = line.split("\t", -1);
+-            if (f.length != FIELDS) throw new IOException("bad benchmark row " + n + ": " + f.length + " fields");
++            if (f.length != FIELDS && f.length != FIELDS_V1) throw new IOException("bad benchmark row " + n + ": " + f.length + " fields");
+             Result r = new Result();
+             r.gameKey = Tsv.unesc(f[0]);
+             r.titleId = Tsv.unesc(f[1]);
+@@ -137,6 +143,10 @@ public final class Benchmark {
+             r.samples = (int) intOf(f[11], n);
+             r.when = intOf(f[12], n);
+             r.launchPassed = "1".equals(f[13]);
++            if (f.length >= FIELDS) {
++                r.presetId = Tsv.unesc(f[14]);
++                r.presetLabel = Tsv.unesc(f[15]);
++            }
+             return r;
+         }
+ 
+@@ -157,12 +167,19 @@ public final class Benchmark {
+         }
+     }
+ 
+-    /**
+-     * A result from a summary. An automatic run does not test input, so launchPassed stays false: a record made from it
+-     * is EXPERIMENTAL, never VERIFIED.
+-     */
++    /** A result from a summary without an input test: launchPassed stays false, so a record made from it is EXPERIMENTAL */
+     public static Result result(GameIdentity game, String titleId, String name, String driver, int scalePercent, int capFps,
+                                 Summary s, long when) {
++        return result(game, titleId, name, driver, "", "", scalePercent, capFps, s, when, false);
++    }
++
++    /**
++     * A result of one benchmark run with the settings it used. launchPassed is true only when the run's input test
++     * passed: the player tapped the game's input prompt and the game screen took the tap, or (in a future test) the
++     * same was proven another way. Without it a record stays EXPERIMENTAL.
++     */
++    public static Result result(GameIdentity game, String titleId, String name, String driver, String presetId, String presetLabel,
++                                int scalePercent, int capFps, Summary s, long when, boolean launchPassed) {
+         if (game == null) throw new IllegalArgumentException("game is null");
+         if (s == null) throw new IllegalArgumentException("summary is null");
+         Result r = new Result();
+@@ -170,6 +187,8 @@ public final class Benchmark {
+         r.titleId = titleId == null ? "" : titleId;
+         r.gameName = name == null ? "" : name;
+         r.driver = driver == null ? "" : driver;
++        r.presetId = presetId == null ? "" : presetId;
++        r.presetLabel = presetLabel == null ? "" : presetLabel;
+         r.scalePercent = scalePercent;
+         r.capFps = capFps;
+         r.avgFps = s.avgFps;
+@@ -177,7 +196,7 @@ public final class Benchmark {
+         r.p99Ms = s.p99Ms;
+         r.samples = s.samples;
+         r.when = when;
+-        r.launchPassed = false;
++        r.launchPassed = launchPassed;
+         return r;
+     }
+ 
+@@ -249,8 +268,8 @@ public final class Benchmark {
+         List<String> lines = Files.readAllLines(p, StandardCharsets.UTF_8);
+         if (lines.isEmpty()) return out;
+         String[] head = lines.get(0).split("\t", -1);
+-        if (head.length != 2 || !MAGIC.equals(head[0]) || !String.valueOf(FORMAT).equals(head[1])) {
+-            throw new IOException("not an Axiso benchmark list: " + p);
++        if (head.length != 2 || !MAGIC.equals(head[0]) || !(String.valueOf(FORMAT).equals(head[1]) || "1".equals(head[1]))) {
++            throw new IOException("not an Axiso benchmark list: " + p);   // format 1 (before the resolution preset) still reads
+         }
+         for (int i = 1; i < lines.size(); i++) {
+             String line = lines.get(i);
+diff --git a/app/src/main/java/dev/peanuts/axiso/PerfLab.java b/app/src/main/java/dev/peanuts/axiso/PerfLab.java
+index 68a89b2..c1edede 100644
+--- a/app/src/main/java/dev/peanuts/axiso/PerfLab.java
++++ b/app/src/main/java/dev/peanuts/axiso/PerfLab.java
+@@ -29,6 +29,8 @@ public final class PerfLab {
+         public String driver = "";
+         /** Render scale in percent of the panel; 100 = native panel */
+         public int resolutionScalePercent = 100;
++        /** The resolution preset the run used, in player words (e.g. "720p" or "Handheld"); empty for a plain percent scale */
++        public String resolutionLabel = "";
+         /** Frame rate cap in FPS; 0 = no cap */
+         public int frameCapFps;
+         public double avgFps;
+@@ -51,7 +53,8 @@ public final class PerfLab {
+         public String settingsText() {
+             String cap = frameCapFps > 0 ? frameCapFps + " fps cap" : "no cap";
+             String drv = driver == null || driver.isEmpty() ? "system driver" : driver;
+-            return profile.label + ", " + resolutionScalePercent + "%, " + cap + ", " + drv;
++            String res = resolutionLabel == null || resolutionLabel.isEmpty() ? resolutionScalePercent + "%" : resolutionLabel;
++            return profile.label + ", " + res + ", " + cap + ", " + drv;
+         }
+     }
+ 
+diff --git a/app/src/main/java/dev/peanuts/ui/AboutPage.java b/app/src/main/java/dev/peanuts/ui/AboutPage.java
+index 708e730..c3de0b0 100644
+--- a/app/src/main/java/dev/peanuts/ui/AboutPage.java
++++ b/app/src/main/java/dev/peanuts/ui/AboutPage.java
+@@ -131,7 +131,7 @@ final class AboutPage {
+         }
+     }
+ 
+-    /** Peanuts cracked: the peanut, open, in a round tile; the count under it, kept up to date while it shows */
++    /** Axiso points: the total in a round tile; the count under it, kept up to date while it shows */
+     private static View crackedCard(Activity a, boolean wide) {
+         LinearLayout card = PUi.card(a);
+         card.setGravity(Gravity.CENTER_HORIZONTAL);
+@@ -148,11 +148,11 @@ final class AboutPage {
+         count.setFontFeatureSettings("tnum");
+         count.setGravity(Gravity.CENTER);
+         PUi.add(card, count, 6, PUi.wrap());
+-        TextView label = PUi.text(a, "Peanuts cracked", 15, R.color.pn_text, 700);
++        TextView label = PUi.text(a, "Axiso points", 15, R.color.pn_text, 700);
+         label.setGravity(Gravity.CENTER);
+         PUi.add(card, label, 0, PUi.wrap());
+-        card.setContentDescription(number(Cracked.total(a)) + " peanuts cracked");
+-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " peanuts cracked"); };
++        card.setContentDescription(number(Cracked.total(a)) + " Axiso points");
++        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " Axiso points"); };
+         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
+             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }
 diff --git a/app/src/main/java/dev/peanuts/ui/CompanionPort.java b/app/src/main/java/dev/peanuts/ui/CompanionPort.java
 index f7adae7..8da9dc6 100644
 --- a/app/src/main/java/dev/peanuts/ui/CompanionPort.java
