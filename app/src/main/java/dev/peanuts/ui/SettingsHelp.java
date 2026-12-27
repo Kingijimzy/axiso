@@ -112,6 +112,9 @@ public final class SettingsHelp {
         // Help
         put(m, "Readiness check", "Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.", null);
         put(m, "Graphics self-test", "Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.", null);
+        put(m, "Android ports", "Imports an Android port from its own APK, split APK and OBB files, checks it with Port Doctor, then starts it or hands the APKs to Android's installer.", null);
+        put(m, "Compatibility Center", "Shows the measured runs of your games, best status first, and what each run used.", null);
+        put(m, "Performance Center", "Shows the benchmark runs of a game and the setting chosen from them. Run a benchmark from the game's Storage tab.", null);
         put(m, "Questions and answers", "Answers to common questions about adding, building and playing games, shown inside the app.", null);
         put(m, "Share log", "Sends the newest log of a game run or of a build, for a bug report.", null);
         put(m, "Send log", "Sends a report with the newest log of a game run to peanuts-native.dev, after you say how the game runs. A user not linked yet links first, with one sign-in.", null);
