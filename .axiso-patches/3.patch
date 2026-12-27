@@ -1,0 +1,80 @@
+diff --git a/app/src/main/java/dev/peanuts/app/MainActivity.java b/app/src/main/java/dev/peanuts/app/MainActivity.java
+index 650dad2..c9b6830 100644
+--- a/app/src/main/java/dev/peanuts/app/MainActivity.java
++++ b/app/src/main/java/dev/peanuts/app/MainActivity.java
+@@ -62,6 +62,8 @@ public final class MainActivity extends Activity {
+     private String pendingId;
+     private File pendingPackPick;   // the pack folder the user just picked (remembered in Prefs once it is accepted)
+     private String benchmarkDir;   // a game whose next start is a benchmark (BenchmarkUi.run)
++    private int benchCap = dev.peanuts.axiso.BenchmarkPlan.CURRENT_CAP;   // the next benchmark step's frame rate cap (-1: the game's current cap)
++    private String benchPresetId = "", benchPresetLabel = "";   // the next benchmark step's Resolution preset
+ 
+     @Override protected void onCreate(Bundle saved) {
+         super.onCreate(saved);
+@@ -295,7 +297,7 @@ public final class MainActivity extends Activity {
+     }
+ 
+     /** the count Peanuts' About shows (dev.peanuts.ui.Cracked, made from these taps), in its words: upstream's line said "Bananas Popped" (n: the taps, now in it) */
+-    private String poppedLine(long n) { return "Peanuts cracked: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
++    private String poppedLine(long n) { return "Axiso points: " + java.text.NumberFormat.getIntegerInstance().format(dev.peanuts.ui.Cracked.total(this)); }
+ 
+     /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
+     static final String WIKI_URL = "https://github.com/igawa6/peanuts-native/tree/main/peanuts-docs/players/faq";   // upstream's questions and answers, a folder of topic pages whose README is the index
+@@ -497,6 +499,7 @@ public final class MainActivity extends Activity {
+         help.addView(new Ui.Setting(this, "📥", "Android ports", v -> PortUi.manage(this)).value("Import an Android port and run Port Doctor").chevron(this).view);
+         help.addView(new Ui.Setting(this, "🩺", "Compatibility Center", v -> CompatibilityUi.open(this, "")).value("Measured runs by game and device").chevron(this).view);
+         help.addView(new Ui.Setting(this, "📊", "Performance Center", v -> BenchmarkUi.openCenter(this)).value("Benchmarks and the settings they chose").chevron(this).view);
++        help.addView(new Ui.Setting(this, "🧩", "Companion Manager", v -> CompanionManagerUi.open(this)).value("Installed companions: repair or remove one").chevron(this).view);
+         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // the newest build instead, when a build log changed after the newest run (Share build log)
+         if (SiteLink.on()) {   // the peanuts-native.dev link and reports (BuildConfig.NX_SITE_LINK, SiteLink): the default user's link, and Send log for it
+             String uid = dev.peanuts.users.UsersPort.defaultUid(this);
+@@ -646,6 +649,7 @@ public final class MainActivity extends Activity {
+         dev.peanuts.ui.LibrarySettings.resume(this);   // back from Android's All files access page: a firmware folder picked before the access is read now (GitHub issue #42)
+         ExitWatch.resume(this);
+         BenchmarkUi.onResume(this);   // a benchmark that ended while Home was in the background (Axiso 2.0, Performance Center)
++        AxisoIdentities.sync(this);   // the library's games and ports into library/identities.tsv (Axiso 2.0, unified game identity)
+         dev.peanuts.play.PlayMode.renew(this);   // the Nextendo game token renewed in the background, so the next Play reads a fresh one
+         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
+     }
+@@ -1247,6 +1251,7 @@ public final class MainActivity extends Activity {
+             return;
+         }
+         if (result == RESULT_OK && PortUi.documentResult(this, request, data)) return;   // the port importer's picked files (Axiso 2.0, Android port importer; may be several)
++        if (result == RESULT_OK && CompatibilityUi.documentResult(this, request, data)) return;   // an imported compatibility report file (Axiso 2.0, Compatibility Network)
+         if (result != RESULT_OK || data == null || data.getData() == null) return;
+         if (request == PICK_DRIVER) { GpuDriver.picked(this, data.getData()); return; }
+         if (GameCopy.activityResult(this, request, data)) return;
+@@ -1730,9 +1735,15 @@ public final class MainActivity extends Activity {
+     }
+ 
+     /** Starts one benchmark of this game through the normal start path (BenchmarkUi, GameActivity) */
+-    void benchmark(Game g) {
++    void benchmark(Game g) { benchmark(g, dev.peanuts.axiso.BenchmarkPlan.CURRENT_CAP, "", ""); }
++
++    /** Starts one benchmark step with these settings: the frame rate cap (-1: the game's current cap) and the Resolution preset */
++    void benchmark(Game g, int capFps, String presetId, String presetLabel) {
+         if (SaveUi.busy(g.titleId)) { error("A save backup or restore of " + g.name + " is still working: the benchmark waits for it."); return; }
+         benchmarkDir = g.gameDir;
++        benchCap = capFps;
++        benchPresetId = presetId == null ? "" : presetId;
++        benchPresetLabel = presetLabel == null ? "" : presetLabel;
+         launch(g);
+     }
+ 
+@@ -1777,7 +1788,15 @@ public final class MainActivity extends Activity {
+         if (!route.canRun()) { doctor(route, g); return; }
+         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
+         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
+-        if (g.gameDir.equals(benchmarkDir)) { benchmarkDir = null; intent.putExtra("axiso_benchmark", true).putExtra("axiso_benchmark_secs", dev.peanuts.axiso.Benchmark.DEFAULT_SECONDS); }   // BenchmarkUi.run
++        if (g.gameDir.equals(benchmarkDir)) {   // BenchmarkUi: the plan's current step, with its settings
++            benchmarkDir = null;
++            intent.putExtra("axiso_benchmark", true).putExtra("axiso_benchmark_secs", dev.peanuts.axiso.Benchmark.DEFAULT_SECONDS)
++                    .putExtra("axiso_benchmark_cap", benchCap).putExtra("axiso_benchmark_preset", benchPresetId)
++                    .putExtra("axiso_benchmark_preset_label", benchPresetLabel);
++            benchCap = dev.peanuts.axiso.BenchmarkPlan.CURRENT_CAP;
++            benchPresetId = "";
++            benchPresetLabel = "";
++        }
+         if (getIntent().getBooleanExtra("no_pause", false) || switched != null && switched.noPause) intent.putExtra("no_pause", true);
+         if (getIntent().getBooleanExtra("show_when_locked", false) || switched != null && switched.showWhenLocked) intent.putExtra("show_when_locked", true);   // a test run over the lock screen (GameActivity, issue #198)
+         if (switched != null) {

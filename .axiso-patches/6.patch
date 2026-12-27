@@ -1,0 +1,22 @@
+diff --git a/app/src/main/java/dev/peanuts/ui/SettingsSections.java b/app/src/main/java/dev/peanuts/ui/SettingsSections.java
+index af7dc52..6b8140b 100644
+--- a/app/src/main/java/dev/peanuts/ui/SettingsSections.java
++++ b/app/src/main/java/dev/peanuts/ui/SettingsSections.java
+@@ -96,7 +96,7 @@ public final class SettingsSections {
+                             r("Graphics driver notice", "driver"), r("Play with other apps' sound", "audio"))),
+             new Section("help", "Help", "info", "Checks for this device, the log, and answers to common questions.",
+                     new Group("Checks", r("Readiness check", "check"), r("Graphics self-test", "self-test"), r("Android ports", "download"),
+-                            r("Compatibility Center", "list"), r("Performance Center", "gauge")),
++                            r("Compatibility Center", "list"), r("Performance Center", "gauge"), r("Companion Manager", "companion")),
+                     new Group("Questions and logs", r("Questions and answers", "question"), r("Share log", "share"), r("Send log", "share"))),
+             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one.",
+                     new Group("Testing", r("Advanced", "settings"), r("Tester settings", "flask"), r("ADB control (debug)", "usb"), r("Developer view", "terminal"))),
+@@ -109,7 +109,7 @@ public final class SettingsSections {
+             {"screens", "Both screens, the companion, a TV, rotation, keeping the screen on"}, {"users", "Users, Miis and amiibo"},
+             {"app", "Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound"},
+             {"help", "Readiness check, self-test, log and answers"}, {"developer", "Advanced, tester settings, adb and Developer view"},
+-            {"about", "The app, its games, credits, licenses and Peanuts cracked"}};
++            {"about", "The app, its games, credits, licenses and Axiso points"}};
+ 
+     /** A section's few words of what it holds; its line when there are none. Screens' on a device without a second screen speaks of one screen */
+     public static String summary(Section s, DeviceScreens.Kind kind) {
