@@ -1,0 +1,102 @@
+diff --git a/peanuts-docs/development/PC-GAMES.md b/peanuts-docs/development/PC-GAMES.md
+index e7e0cfa..17b57aa 100644
+--- a/peanuts-docs/development/PC-GAMES.md
++++ b/peanuts-docs/development/PC-GAMES.md
+@@ -48,7 +48,7 @@ A PC game is x86 or x86_64 code in a `.exe`, and it calls Windows DLLs (`kernel3
+ | [NocturneRecomp](https://github.com/birabittoh/NocturneRecomp) | Static recompilation with an Android build (Xbox 360 PowerPC to arm64), on the ReXGlue SDK | MIT |
+ | [redalert2-recomp](https://github.com/sp00nznet/redalert2-recomp) | `pcrecomp` on a Win32 game (Red Alert 2 + Yuri's Revenge): 48,000+ functions, playable | MIT |
+ | [DXVK Native](https://github.com/K0bin/dxvknative) | Direct3D 9/10/11 to Vulkan as a native library, with an Android build | zlib |
+-| [Remill](https://github.com/lifting-bits/remill) / [McSema](https://github.com/lifting-bits/mcsema) | x86/x86_64 (and more) to LLVM IR, then LLVM compiles to ARM64; McSema reads PE too. An alternative lifter for later | AGPL-3.0 |
++| [Remill](https://github.com/lifting-bits/remill) / [McSema](https://github.com/lifting-bits/mcsema) | x86/x86_64 (and more) to LLVM IR, then LLVM compiles to ARM64; McSema reads PE too. AGPL-3.0. An alternative lifter for later | AGPL-3.0 |
+ 
+ Sources checked on 2026-12-25.
+ 
+diff --git a/peanuts-docs/players/THEMES.md b/peanuts-docs/players/THEMES.md
+index 35fe5ff..cd1045a 100644
+--- a/peanuts-docs/players/THEMES.md
++++ b/peanuts-docs/players/THEMES.md
+@@ -32,7 +32,7 @@ behaviour, size, words or TalkBack labels depends on the theme.
+ | `TAB` | The picked tab's mark | `Ui.tabs` |
+ | `TOPBAR` | The strip under the status bar that scrolled cards pass under, the game page's bar of its primary button | `Ui.page`, `GamePage` |
+ | `FIELD` | Home's Find field | `HomeDock` |
+-| `PROGRESS` | Progress bars and Peanuts cracked's bar | `Strip`, `BottomPanel` |
++| `PROGRESS` | Progress bars and Axiso points' bar | `Strip`, `BottomPanel` |
+ | `COVER` | A game's cover in every Home view (Grid, Row, Compact, Carousel, Covers), on the game page and on the bottom screen | `PUi.tile`, `tileIcon`; `GamePage` |
+ | Focus | The controller's place | `PadFocus`; `FocusGlide` |
+ | Motion | The focus scale, a press's way back, rows and pages that enter, the gliding focus | `Motion` |
+diff --git a/peanuts-docs/players/faq/README.md b/peanuts-docs/players/faq/README.md
+index 9b97405..abc1fc7 100644
+--- a/peanuts-docs/players/faq/README.md
++++ b/peanuts-docs/players/faq/README.md
+@@ -126,7 +126,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
+ - [What is Tester settings?](playing.md#what-is-tester-settings)
+ - [What is Developer view?](playing.md#what-is-developer-view)
+ - [Can I turn off the vibration and the animations in the app?](playing.md#can-i-turn-off-the-vibration-and-the-animations-in-the-app)
+-- [What is Peanuts cracked?](playing.md#what-is-peanuts-cracked)
++- [What are Axiso points?](playing.md#what-are-axiso-points)
+ 
+ ## [Saves and users](saves-and-users.md)
+ 
+diff --git a/peanuts-docs/players/faq/playing.md b/peanuts-docs/players/faq/playing.md
+index 911dd11..74ff4f0 100644
+--- a/peanuts-docs/players/faq/playing.md
++++ b/peanuts-docs/players/faq/playing.md
+@@ -274,9 +274,9 @@ Yes. Settings › App has a row for each, and a tap switches it:
+ 
+ The game's own vibration is **Rumble** ([Controls](#which-controls-can-i-set)).
+ 
+-### What is Peanuts cracked?
++### What are Axiso points?
+ 
+-The count on Settings › **About**. It grows as you use the app:
++The points count on Settings › **About**. It grows as you use the app:
+ 
+ - 25 for building a version of a game you had not built before, and 1 for every 1,000 shaders that build prepared. Building the same version
+   again (**Import again**, **Rebuild**) adds nothing.
+diff --git a/peanuts-docs/project/status-log.md b/peanuts-docs/project/status-log.md
+index 79900d8..3eeb42a 100644
+--- a/peanuts-docs/project/status-log.md
++++ b/peanuts-docs/project/status-log.md
+@@ -331,3 +331,4 @@ Peanuts Native is: [PEANUTS.md](../../PEANUTS.md). Where its code hooked into th
+   hashes in use are checked now (a good Echoes of Wisdom base was refused as damaged at level 5). Round 64's follow-up.
+ - 2026-12-26 (Axiso 2.0, port importer core and phone readers): `PortProbe` reads a port's facts from its files (zip test of the base APK, its splits and data, ABIs from `lib/<abi>/*.so`, OBB and game-data folders, SHA-256 only when a recipe expects one); `PortInstaller` copies base APK, splits and OBB into `ports/<package>/{apk,obb}` through a staging folder, and a failed import keeps the earlier copy. Android readers: `PortReader` (`getPackageArchiveInfo`) and `DeviceReader` (Build, ActivityManager, StatFs, GpuGl, kept Vulkan facts, thermal zones, gamepad). When `EngineRouter` refuses a start, the Game Doctor report (`GameDoctor`, `DeviceAdvisor`) shows the reason and the device notes. Adapters stay honest: `ANDROID_PORT` is still `NOT_BUILT` (no import screen, no launch, no phone test). JVM test: `PortProbeJvmTest`; the APK compiles in GitHub Actions only. Not run on a phone yet.
+ - 2026-12-27 (Axiso 2.0, screens, benchmark loop and Save Manager): Android port import flow and Port Doctor screen (`PortUi`: pick base APK, split APKs and OBB files, copy into `ports/<package>/` with `PortInstaller`, diagnose with `PortDoctor`, keep the list in `PortRegistry`; start through the port's own launcher screen or install the managed APKs with PackageInstaller). Game Doctor screen (`GameDoctorUi`) on the game's Storage tab and when a start is refused. Save Manager (`SaveManagerUi`) on the Saves tab over `SaveGuardian` (create, restore with a before-restore checkpoint, prune; `SaveStore` backups stay unchanged). Compatibility Center (`CompatibilityUi`) over `CompatibilityBook`. Performance Center and benchmark loop (`Benchmark`, `BenchmarkUi`, `GameActivity` sampling): 30 s of one-second `Native.fps` windows after 5 s warm-up, one pending result taken on the next resume, run list and EXPERIMENTAL record, `PerfLab.advice`. Settings › Help has Android ports, Compatibility Center and Performance Center rows (`SettingsSections` table updated). Tests: `Axiso2JvmTest` and `tests/test_axiso_core.py` (JDK 17, all five JVM tests print `ok`); `test_dialogs.py`, `test_user_saves.py`, `test_settings_sections.py` and `test_icons.py` pass. APK compiles in GitHub Actions only. Not run on a phone: port import, port install, port start, benchmark run. `ANDROID_PORT` stays `NOT_BUILT`; PC engines not built; the 84 extra Switch profiles are not brought up per game.
++- 2026-12-27 (Axiso 2.0, benchmark plan, input test, report exchange, Port Workshop, Companion Manager, library identities): `BenchmarkPlan` builds a loop of at most three runs (current settings, the lowest Resolution preset, the lowest frame rate cap of a game on the frame limit list; never a driver change); `BenchmarkUi` starts each step through the normal start path, puts the player's own settings back as soon as each result arrives and at the end, and offers Stop plan; `GameActivity` asks for one tap on the game screen inside 20 s after the 30 s measurement (the input test): a tap lets `PerfLab.record` make a VERIFIED record, no tap leaves it EXPERIMENTAL; `Benchmark` format 2 keeps the Resolution preset (format 1 still reads). `CompatibilityExchange` shares reports as a file and imports another player's file at most as COMMUNITY_TESTED; `AxisoShare` and `AxisoShareProvider` (read-only, files/axiso/share only) carry the report file and Port Workshop backup packages to the share sheet. `PortWorkshop` makes a recipe (role, size, SHA-256), packs a backup zip, verifies every file on unpack and replaces the managed port copy only when all verified. `CompanionLedger` lists installed companions (title ID, version, digest-checked flag, size) and `CompanionManagerUi` (Settings › Help › Companion Manager) repairs or removes them through CompanionPort. `LibraryIdentities` keeps `library/identities.tsv` (Switch title ID or Android package name) and `AxisoIdentities` syncs it on Home resume. New JVM test `Axiso3JvmTest`; new source checks `tests/test_axiso_ui.py`. The About count and the settings card now say "Axiso points". Checked: pure-Java `javac -Xlint:all -Werror` clean, six JVM tests ok, `test_axiso_core.py`, `test_axiso_ui.py`, `test_settings_sections.py`, `test_settings_explain.py`, `test_dialogs.py`, `test_icons.py`, `test_request_codes.py` pass; the whole app source set compiles with JDK 21 against an Android 16 android-all jar with stub R/BuildConfig. NOT run on a phone: port import/start, benchmark plan and tap prompt, report share/import, Port Workshop, Companion Manager, identity sync. `ANDROID_PORT` stays NOT_BUILT.
+diff --git a/tests/test_axiso_core.py b/tests/test_axiso_core.py
+index 51f38a0..8518e78 100644
+--- a/tests/test_axiso_core.py
++++ b/tests/test_axiso_core.py
+@@ -18,6 +18,7 @@ ROUTER_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/EngineRouterJvmTest
+ PERF_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PerfLabJvmTest.java'
+ PORT_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/PortProbeJvmTest.java'
+ AXISO2_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/Axiso2JvmTest.java'
++AXISO3_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/axiso/Axiso3JvmTest.java'
+ 
+ 
+ def read(p):
+@@ -31,10 +32,10 @@ class AxisoCoreJvm(unittest.TestCase):
+         self.assertTrue(srcs, 'no Axiso core sources')
+         with tempfile.TemporaryDirectory() as d:
+             c = subprocess.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d]
+-                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST), str(PORT_TEST), str(AXISO2_TEST)], capture_output=True, text=True)
++                               + [str(s) for s in srcs] + [str(TEST), str(ROUTER_TEST), str(PERF_TEST), str(PORT_TEST), str(AXISO2_TEST), str(AXISO3_TEST)], capture_output=True, text=True)
+             self.assertEqual(c.returncode, 0, c.stderr)
+             for main in ('dev.peanuts.axiso.AxisoCoreJvmTest', 'dev.peanuts.axiso.EngineRouterJvmTest', 'dev.peanuts.axiso.PerfLabJvmTest',
+-                         'dev.peanuts.axiso.PortProbeJvmTest', 'dev.peanuts.axiso.Axiso2JvmTest'):
++                         'dev.peanuts.axiso.PortProbeJvmTest', 'dev.peanuts.axiso.Axiso2JvmTest', 'dev.peanuts.axiso.Axiso3JvmTest'):
+                 r = subprocess.run(['java', '-cp', d, main], capture_output=True, text=True, timeout=300)
+                 self.assertEqual(r.returncode, 0, r.stderr)
+                 self.assertEqual(r.stdout.strip(), 'ok', main + ': ' + r.stdout + r.stderr)
+diff --git a/tests/test_bottom_screen_peanuts.py b/tests/test_bottom_screen_peanuts.py
+index 7b03b7a..d6f8faf 100644
+--- a/tests/test_bottom_screen_peanuts.py
++++ b/tests/test_bottom_screen_peanuts.py
+@@ -65,7 +65,7 @@ class Panel(unittest.TestCase):
+         view = read(MAIN / 'PeanutBackgroundView.java')
+         self.assertIn('private static final long POP_MS = 260, RESPAWN_MS = 5000, GROW_MS = 380;', view)
+         self.assertIn('static long addBananaPopped(Context c)', read(MAIN / 'Prefs.java'))
+-        self.assertIn('"Peanuts cracked: "', read(MAIN / 'MainActivity.java'))   # upstream's Settings card says what Peanuts' About says (2026-11-24)
++        self.assertIn('"Axiso points: "', read(MAIN / 'MainActivity.java'))   # upstream's Settings card says what Peanuts' About says (2026-11-24)
+ 
+ 
+ if __name__ == '__main__':
